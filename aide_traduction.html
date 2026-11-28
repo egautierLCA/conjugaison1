@@ -119,7 +119,7 @@
   [hidden] { display: none !important; }
 
   /* Boîte à outils */
-  .fab { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; z-index: 20; max-width: calc(100vw - 32px); }
+  .fab { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; z-index: 1000; max-width: calc(100vw - 32px); }
   .fab button { box-shadow: var(--ombre); }
   .tiroir {
     position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100vw); z-index: 30;
@@ -129,9 +129,21 @@
   .tiroir.ouvert { transform: none; }
   @media (prefers-reduced-motion: reduce) { .tiroir { transition: none; } }
   .tiroir-tete { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-  .tiroir-tete button[aria-pressed="false"] { background: transparent; color: var(--accent); }
   .tiroir-tete .fermer { margin-left: auto; }
   .tiroir-corps { flex: 1; overflow: auto; padding: 12px; }
+  .fenetre {
+    position: fixed; top: 70px; left: 24px; z-index: 40; display: flex; flex-direction: column;
+    width: min(660px, calc(100vw - 16px)); height: min(520px, calc(100vh - 100px)); min-width: 260px; min-height: 160px;
+    max-width: 100vw; max-height: 100vh; resize: both; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--ombre);
+  }
+  .fen-tete {
+    display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; background: var(--head);
+    border-bottom: 1px solid var(--border); cursor: move; user-select: none; touch-action: none;
+  }
+  .fen-tete .fen-aide { font-size: .78rem; color: var(--muted); }
+  .fen-tete .fermer { margin-left: auto; padding: 3px 10px; }
+  .fen-corps { flex: 1; overflow: auto; padding: 12px; }
   #gaffiot-frame { width: 100%; height: calc(100vh - 210px); min-height: 320px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
   .modeles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
   .modele table { font-size: .86rem; }
@@ -212,33 +224,43 @@
   <button data-outil="declinaisons">📋 Déclinaisons</button>
   <button data-outil="conjugaisons">📋 Conjugaisons</button>
 </div>
-<aside class="tiroir" id="tiroir" aria-label="Boîte à outils" aria-hidden="true">
+<aside class="tiroir" id="tiroir" aria-label="Dictionnaire Gaffiot" aria-hidden="true">
   <div class="tiroir-tete">
-    <button data-onglet="gaffiot">📖 Gaffiot</button>
-    <button data-onglet="declinaisons">Déclinaisons</button>
-    <button data-onglet="conjugaisons">Conjugaisons</button>
-    <button class="sec fermer" id="fermer-tiroir" aria-label="Fermer la boîte à outils">✕</button>
+    <strong>📖 Dictionnaire Gaffiot</strong>
+    <button class="sec fermer" id="fermer-tiroir" aria-label="Fermer le Gaffiot">✕</button>
   </div>
   <div class="tiroir-corps">
-    <div data-panneau="gaffiot">
-      <form id="gaffiot-form" class="row" style="margin-top:0">
-        <input id="gaffiot-mot" type="search" placeholder="Forme du dictionnaire : puella, amo…" autocomplete="off" style="flex:1 1 200px;width:auto">
-        <button type="submit">Chercher</button>
-      </form>
-      <p class="vide" style="margin:6px 0 8px;font-size:.85rem">Si la fenêtre reste vide, le site refuse d'être affiché ici :
-        <a id="gaffiot-lien" href="https://www.gaffiot.fr/" target="_blank" rel="noopener">ouvre le Gaffiot dans un nouvel onglet</a>.</p>
-      <iframe id="gaffiot-frame" title="Dictionnaire Gaffiot" src="about:blank" referrerpolicy="no-referrer"></iframe>
-    </div>
-    <div data-panneau="declinaisons" id="panneau-declinaisons"></div>
-    <div data-panneau="conjugaisons" class="conj">
-      <div class="row" style="margin-top:0">
-        <label for="choix-temps" style="flex:0 0 auto">Temps</label>
-        <select id="choix-temps" style="flex:1 1 200px;width:auto"></select>
-      </div>
-      <div id="tables-conj"></div>
-    </div>
+    <form id="gaffiot-form" class="row" style="margin-top:0">
+      <input id="gaffiot-mot" type="search" placeholder="Forme du dictionnaire : puella, amo…" autocomplete="off" style="flex:1 1 200px;width:auto">
+      <button type="submit">Chercher</button>
+    </form>
+    <p class="vide" style="margin:6px 0 8px;font-size:.85rem">Si la fenêtre reste vide, le site refuse d'être affiché ici :
+      <a id="gaffiot-lien" href="https://www.gaffiot.fr/" target="_blank" rel="noopener">ouvre le Gaffiot dans un nouvel onglet</a>.</p>
+    <iframe id="gaffiot-frame" title="Dictionnaire Gaffiot" src="about:blank" referrerpolicy="no-referrer"></iframe>
   </div>
 </aside>
+
+<section class="fenetre" id="fen-declinaisons" role="dialog" aria-label="Tableaux des déclinaisons" hidden>
+  <div class="fen-tete" title="Fais glisser pour déplacer la fenêtre">
+    <strong>📋 Déclinaisons</strong><span class="fen-aide">⠿ déplacer</span>
+    <button class="sec fermer" data-fermer="declinaisons" aria-label="Fermer les déclinaisons">✕</button>
+  </div>
+  <div class="fen-corps" id="panneau-declinaisons"></div>
+</section>
+
+<section class="fenetre" id="fen-conjugaisons" role="dialog" aria-label="Tableaux des conjugaisons" hidden>
+  <div class="fen-tete" title="Fais glisser pour déplacer la fenêtre">
+    <strong>📋 Conjugaisons</strong><span class="fen-aide">⠿ déplacer</span>
+    <button class="sec fermer" data-fermer="conjugaisons" aria-label="Fermer les conjugaisons">✕</button>
+  </div>
+  <div class="fen-corps conj">
+    <div class="row" style="margin-top:0">
+      <label for="choix-temps" style="flex:0 0 auto">Temps</label>
+      <select id="choix-temps" style="flex:1 1 200px;width:auto"></select>
+    </div>
+    <div id="tables-conj"></div>
+  </div>
+</section>
 
 <!-- ===================== Moteur morphologique (sans interface) ===================== -->
 <script id="moteur">
@@ -994,22 +1016,50 @@ $("etape-contenu").addEventListener("click", (ev) => {
 $("telecharger").addEventListener("click", telechargerWord);
 
 /* ===================== Boîte à outils : Gaffiot, déclinaisons, conjugaisons ===================== */
-const NOM_OUTIL = { gaffiot: "Dictionnaire Gaffiot", declinaisons: "Tableau des déclinaisons", conjugaisons: "Tableau des conjugaisons" };
+const NOM_OUTIL = { declinaisons: "Tableau des déclinaisons", conjugaisons: "Tableau des conjugaisons" };
+let zFenetre = 40, decalage = 0;
 function ouvrirOutil(o) {
-  $("tiroir").classList.add("ouvert"); $("tiroir").setAttribute("aria-hidden", "false");
-  document.querySelectorAll("[data-panneau]").forEach((d) => (d.hidden = d.dataset.panneau !== o));
-  document.querySelectorAll("[data-onglet]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.onglet === o));
+  if (o === "gaffiot") { $("tiroir").classList.add("ouvert"); $("tiroir").setAttribute("aria-hidden", "false"); $("gaffiot-mot").focus(); return; }
+  const fen = $("fen-" + o);
   if (o === "declinaisons" && !$("panneau-declinaisons").innerHTML) construireDeclinaisons();
   if (o === "conjugaisons" && !$("tables-conj").innerHTML) construireConjugaisons();
-  if (o === "conjugaisons") noterAide(NOM_OUTIL[o], $("choix-temps").value);
-  else if (o !== "gaffiot") noterAide(NOM_OUTIL[o], "");
-  else $("gaffiot-mot").focus();
+  if (fen.hidden) {
+    fen.hidden = false;
+    if (!fen.dataset.place) {           // première ouverture : position en cascade
+      const l = Math.min(24 + decalage, Math.max(0, innerWidth - fen.offsetWidth - 8));
+      fen.style.left = (innerWidth < 640 ? 8 : l) + "px"; fen.style.top = 70 + decalage + "px";
+      fen.dataset.place = "1"; decalage = (decalage + 40) % 160;
+    }
+  }
+  fen.style.zIndex = ++zFenetre;
+  noterAide(NOM_OUTIL[o], o === "conjugaisons" ? $("choix-temps").value : "");
 }
 function fermerOutil() { $("tiroir").classList.remove("ouvert"); $("tiroir").setAttribute("aria-hidden", "true"); }
 document.querySelectorAll("[data-outil]").forEach((b) => b.addEventListener("click", () => ouvrirOutil(b.dataset.outil)));
-document.querySelectorAll("[data-onglet]").forEach((b) => b.addEventListener("click", () => ouvrirOutil(b.dataset.onglet)));
+document.querySelectorAll("[data-fermer]").forEach((b) => b.addEventListener("click", () => ($("fen-" + b.dataset.fermer).hidden = true)));
 $("fermer-tiroir").addEventListener("click", fermerOutil);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerOutil(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const ouvertes = [...document.querySelectorAll(".fenetre:not([hidden])")].sort((a, b) => b.style.zIndex - a.style.zIndex);
+  if (ouvertes.length) ouvertes[0].hidden = true; else fermerOutil();
+});
+/* Fenêtres déplaçables (souris, doigt ou stylet) */
+document.querySelectorAll(".fenetre").forEach((fen) => {
+  const tete = fen.querySelector(".fen-tete");
+  fen.addEventListener("pointerdown", () => { if (+fen.style.zIndex !== zFenetre) fen.style.zIndex = ++zFenetre; });
+  tete.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const r = fen.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    tete.setPointerCapture(e.pointerId);
+    const bouger = (ev) => {
+      fen.style.left = Math.min(Math.max(ev.clientX - dx, 80 - fen.offsetWidth), innerWidth - 80) + "px";
+      fen.style.top = Math.min(Math.max(ev.clientY - dy, 0), innerHeight - 40) + "px";
+    };
+    const lacher = () => { tete.removeEventListener("pointermove", bouger); tete.removeEventListener("pointerup", lacher); tete.removeEventListener("pointercancel", lacher); };
+    tete.addEventListener("pointermove", bouger); tete.addEventListener("pointerup", lacher); tete.addEventListener("pointercancel", lacher);
+    e.preventDefault();
+  });
+});
 
 function ouvrirGaffiot(mot, depuis) {
   ouvrirOutil("gaffiot");
