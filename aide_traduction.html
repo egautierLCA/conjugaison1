@@ -67,14 +67,13 @@
   .niveaux input { width: auto; margin-top: 4px; }
   .niveaux label:has(input:checked) { border-color: var(--accent); background: var(--head); }
   .entete { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-  .exercice { background: var(--head); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; }
   .alerte { margin: 8px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--hint-bg); border: 1px solid var(--hint-border); }
   .liste .ligne.ligne3 { grid-template-columns: minmax(90px, 150px) 1fr minmax(110px, 160px); }
   @media (max-width: 560px) { .liste .ligne.ligne3 { grid-template-columns: 1fr 1fr; } .liste .ligne.ligne3 .pastille { grid-column: 1 / -1; justify-self: start; } }
-  .prof-outils { position: sticky; top: 0; z-index: 5; background: var(--surface); padding: 8px 0; border-bottom: 1px solid var(--border); margin: 12px 0; }
-  .prof-etat { margin: 6px 0 0; font-size: .9rem; }
-  .prof-phrase { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
-  .prof-phrase .latin { margin-bottom: 8px; }
+  .pile { position: relative; }
+  .ia { align-self: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: .9rem; line-height: 1; }
+  .bulle { display: block; max-width: 230px; font-size: .8rem; line-height: 1.35; padding: 6px 8px; border-radius: 6px;
+           background: var(--hint-bg); border: 1px solid var(--hint-border); color: var(--text); }
   .consigne-zone { background: var(--head); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
   .consigne-zone h3 { margin: 0 0 4px; font-size: 1.05rem; }
   .consigne-zone .consigne { margin: 0; }
@@ -182,58 +181,21 @@
       <h1>Aide à la traduction latine</h1>
       <p class="sub">Trois parcours : balisé (le plus guidé), tracé, hors piste (en autonomie).</p>
     </div>
-    <button id="btn-prof" class="sec">👩‍🏫 Espace professeur</button>
   </div>
-
-  <!-- Espace professeur -->
-  <section class="card" id="prof" hidden aria-labelledby="t-prof">
-    <h2 id="t-prof">Espace professeur : préparer un exercice</h2>
-    <p class="vide" style="margin-top:0">Colle le texte, laisse la page colorer les mots, puis corrige les couleurs. Le fichier téléchargé est un exercice prêt à distribuer :
-      au <strong>parcours balisé</strong>, les élèves recevront exactement tes couleurs.</p>
-    <div class="grid3">
-      <div><label for="prof-titre">Titre de l'exercice</label><input id="prof-titre" placeholder="ex. : Romulus et Rémus (1)"></div>
-      <div><label for="prof-parcours">Parcours proposé aux élèves</label>
-        <select id="prof-parcours">
-          <option value="choix">Au choix de l'élève</option>
-          <option value="balise">Parcours balisé imposé</option>
-          <option value="trace">Parcours tracé imposé</option>
-          <option value="horspiste">Parcours hors piste imposé</option>
-        </select></div>
-    </div>
-    <div style="margin-top:12px">
-      <label for="prof-texte">Texte latin</label>
-      <textarea id="prof-texte" rows="4"></textarea>
-    </div>
-    <div class="row"><button id="prof-decouper">🎨 Découper et colorer automatiquement</button></div>
-    <div id="prof-travail" hidden>
-      <div class="prof-outils">
-        <div id="prof-palette"></div>
-        <label class="chk" style="margin:0"><input type="checkbox" id="prof-clignoter"> Faire clignoter les hypothèses (au lieu de les empiler)</label>
-        <p id="prof-etat" class="prof-etat"></p>
-      </div>
-      <div id="prof-phrases"></div>
-      <div class="legende" id="prof-legende"></div>
-      <div class="row"><button id="prof-exporter">⬇ Télécharger l'exercice pour les élèves (.html)</button></div>
-      <p class="vide" style="margin:6px 0 0">Les mots marqués « ? » ne sont pas dans le lexique de la page : leur couleur est devinée d'après la terminaison, vérifie-les.
-        Passe la souris sur un mot pour voir les analyses proposées.</p>
-    </div>
-  </section>
 
   <!-- 1. Identité, parcours, texte -->
   <section class="card" id="depart" aria-labelledby="t-depart">
     <h2 id="t-depart">1. Ton texte</h2>
-    <p class="exercice" id="bandeau-exercice" hidden></p>
     <div class="grid3">
       <div><label for="nom">Nom et prénom</label><input id="nom" autocomplete="name"></div>
       <div><label for="classe">Classe</label><input id="classe" placeholder="ex. : 4e B"></div>
       <div><label for="date">Date</label><input id="date" type="date"></div>
     </div>
     <div class="niveaux" role="radiogroup" aria-label="Parcours">
-      <label data-parcours="balise"><input type="radio" name="parcours" value="balise"> <span><strong>Parcours balisé</strong><br>Les couleurs des cas sont déjà en place : tu trouves les fonctions et le nombre, puis tu traduis.<span class="note-auto"></span></span></label>
+      <label data-parcours="balise"><input type="radio" name="parcours" value="balise"> <span><strong>Parcours balisé</strong><br>Les couleurs des cas sont déjà en place : tu trouves les fonctions et le nombre, puis tu traduis. <em>Si la page hésite sur un mot, ton professeur choisira la bonne couleur.</em></span></label>
       <label data-parcours="trace"><input type="radio" name="parcours" value="trace"> <span><strong>Parcours tracé</strong><br>Tu repères les cas étape par étape, puis leur fonction et leur nombre, puis tu traduis.</span></label>
       <label data-parcours="horspiste"><input type="radio" name="parcours" value="horspiste"> <span><strong>Parcours hors piste</strong><br>Tu colores seul toute la phrase, dans l'ordre que tu veux, puis tu traduis.</span></label>
     </div>
-    <p class="vide" id="parcours-impose" hidden style="margin:8px 0 0">Ton professeur a choisi ce parcours pour cet exercice.</p>
     <div style="margin-top:12px">
       <label for="texte">Texte latin à traduire</label>
       <textarea id="texte" rows="4" placeholder="Colle ou recopie ici le texte latin, par exemple : Puella rosam amat. Agricolae in agris laborant."></textarea>
@@ -325,9 +287,6 @@
     <div id="tables-conj"></div>
   </div>
 </section>
-
-<!-- Données de l'exercice préparé par le professeur (null = texte libre) -->
-<script id="exercice-data" type="application/json">null</script>
 
 <!-- ===================== Moteur morphologique (sans interface) ===================== -->
 <script id="moteur">
@@ -788,9 +747,7 @@ morior,mori,mortuus;orior,oriri,ortus;mentior,mentiri,mentitus`;
 
 <!-- ===================== Interface ===================== -->
 <script>
-/* Copie propre de la page, capturée avant toute modification : sert à fabriquer les fichiers d'exercice. */
-const SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML;
-const EXO = (() => { try { const d = JSON.parse(document.getElementById("exercice-data").textContent); return d && Array.isArray(d.phrases) ? d : null; } catch (e) { return null; } })();
+const MESSAGE_IA = "Je suis une IA et je ne sais pas déterminer avec certitude le cas de ce mot. Appelle ton professeur, qui choisira le bon cas.";
 
 const CASES = ["nom", "voc", "acc", "gen", "dat", "abl"];
 const NOM_LONG = { nom: "nominatif", voc: "vocatif", acc: "accusatif", gen: "génitif", dat: "datif", abl: "ablatif",
@@ -861,14 +818,14 @@ ETAPES.filter((e) => e.cas).forEach((e) => {
   };
 });
 const nomEtape = (i = state.etape) => (horsPiste() ? "Hors piste" : `${ETAPES[i].num}. ${ETAPES[i].titre}`);
-const CLE = "aideTraductionLatine.v4" + (EXO ? "." + EXO.id : "");
+const CLE = "aideTraductionLatine.v5";
 
 /* ===================== État ===================== */
 let state = nouvelEtat();
-const ui = { palette: null, ouvert: null, tic: 0, modeVoc: false, modeInf: false, paletteProf: null, ouvertProf: null, modeProf: false };
+const ui = { palette: null, ouvert: null, tic: 0, modeVoc: false, modeInf: false, bulle: null };
 function nouvelEtat() {
-  return { nom: "", classe: "", date: new Date().toISOString().slice(0, 10), texte: EXO ? EXO.texte : "",
-           parcours: EXO && EXO.parcours !== "choix" ? EXO.parcours : "trace", clignoter: false, phrases: [], cur: 0, etape: 0, aides: [] };
+  return { nom: "", classe: "", date: new Date().toISOString().slice(0, 10), texte: "",
+           parcours: "trace", clignoter: false, phrases: [], cur: 0, etape: 0, aides: [] };
 }
 const RE_MOT = /[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]+/g;
 function nouvellePhrase(texte) {
@@ -883,12 +840,11 @@ function nouvellePhrase(texte) {
   }
   if (ponct.length) ponct[ponct.length - 1].apres = texte.slice(dernier).trim();
   return { texte, mots, ponct, marque: {}, fonction: {}, nombre: {}, genre: {}, aucun: {}, analyse: {}, optionsTM: {},
-           sujetInclus: false, pronom: "", dico: {}, sens: {}, motamot: "", trad: "", auto: null, choix: {}, source: null, balise: false };
+           sujetInclus: false, pronom: "", dico: {}, sens: {}, motamot: "", trad: "", auto: null, choix: {}, balise: false };
 }
 function sauver() { if (state.phrases[state.cur]) state.phrases[state.cur].parcours = state.parcours; try { localStorage.setItem(CLE, JSON.stringify(state)); } catch (e) {} }
 function charger() {
   try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && Array.isArray(s.phrases)) state = Object.assign(nouvelEtat(), s); } catch (e) {}
-  if (EXO && EXO.parcours !== "choix") state.parcours = EXO.parcours;
 }
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -922,10 +878,10 @@ function colorerAuto(p) {
   p.auto = {}; p.marque = {};
   res.forEach((r, i) => { p.auto[i] = r; if (r.keys.length === 1) p.marque[i] = r.keys[0]; });
 }
-/* Parcours balisé : couleurs du professeur (exercice) ou, à défaut, coloration automatique */
+/* Parcours balisé : coloration automatique ; les mots incertains seront tranchés par le professeur */
 function appliquerCouleurs(p) {
   const avant = Object.assign({}, p.marque);
-  if (p.source) { p.marque = Object.assign({}, p.source); p.auto = null; } else colorerAuto(p);
+  colorerAuto(p); p.choix = {};
   Object.keys(p.fonction).forEach((i) => { if (p.marque[i] !== avant[i]) delete p.fonction[i]; });
   Object.keys(p.marque).forEach((i) => { if (p.marque[i] === "voc") p.fonction[i] = FONCTIONS.voc[0]; });
   p.balise = true;
@@ -933,7 +889,7 @@ function appliquerCouleurs(p) {
 
 /* ===================== Aides ===================== */
 function noterAide(type, detail) {
-  if (!state.phrases.length || ui.modeProf) return;
+  if (!state.phrases.length) return;
   const et = nomEtape();
   if (state.aides.some((a) => a.phrase === state.cur + 1 && a.etape === et && a.type === type && a.detail === detail)) return;
   state.aides.push({ heure: new Date().toTimeString().slice(0, 5), phrase: state.cur + 1, etape: et, type, detail });
@@ -962,7 +918,9 @@ function motsHtml(p, o) {
         return `<button class="mot k-${k} alterne"${dp} data-i="${i}" data-ouvrir="1" title="Plusieurs hypothèses : clique pour choisir"
           aria-label="${esc(m)} : plusieurs hypothèses (${keys.map((x) => NOM_LONG[x]).join(", ")}), clique pour choisir">${esc(m)}<small>${keys.map((x) => ABR[x]).join(" / ")}</small></button>`;
       }
-      return `<span class="pile" role="group" aria-label="Hypothèses pour ${esc(m)}"><span class="pile-titre">choisis :</span>${keys.map((k) =>
+      const ouverte = ui.bulle === cle;
+      return `<span class="pile" role="group" aria-label="Cas incertain pour ${esc(m)}"><button class="ia sec"${dp} data-i="${i}" data-ia="1" aria-expanded="${ouverte}"
+        title="Pourquoi plusieurs couleurs ?" aria-label="Pourquoi plusieurs couleurs pour ${esc(m)} ?">?</button>${ouverte ? `<span class="bulle" role="note">${MESSAGE_IA}</span>` : ""}${keys.map((k) =>
         `<button class="mot k-${k}"${dp} data-i="${i}" data-choix="${k}" title="${esc(o.infos ? infobulle(p, i, k) : "")}">${esc(m)}<small>${ABR[k]}${p.auto[i].inconnu ? " ?" : ""}</small></button>`).join("")}</span>`;
     }
     const k = p.marque[i] || "";
@@ -977,7 +935,7 @@ setInterval(() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   ui.tic++;
   document.querySelectorAll(".alterne").forEach((b) => {
-    const p = b.dataset.p !== undefined ? prof.phrases[b.dataset.p] : ph();
+    const p = ph();
     if (!p || !p.auto || !p.auto[b.dataset.i]) return;
     const keys = p.auto[b.dataset.i].keys, k = keys[ui.tic % keys.length];
     keys.forEach((x) => b.classList.remove("k-" + x)); b.classList.add("k-" + k);
@@ -995,15 +953,11 @@ const legendeHtml = () => CASES.map((c) => `<span><i class="k-${c}"></i>${NOM_LO
 /* ===================== Affichage élève ===================== */
 function afficherTout() {
   $("nom").value = state.nom; $("classe").value = state.classe; $("date").value = state.date; $("texte").value = state.texte;
-  const impose = EXO && EXO.parcours !== "choix";
-  document.querySelectorAll('input[name="parcours"]').forEach((r) => { r.checked = r.value === state.parcours; r.closest("label").hidden = impose && r.value !== EXO.parcours; });
-  $("parcours-impose").hidden = !impose;
-  document.querySelector(".note-auto").textContent = EXO ? "" : " (Sans exercice préparé par ton professeur, les couleurs sont automatiques : vérifie-les.)";
+  document.querySelectorAll('input[name="parcours"]').forEach((r) => (r.checked = r.value === state.parcours));
   $("clignoter").checked = state.clignoter;
   const actif = state.phrases.length > 0;
-  $("depart").hidden = ui.modeProf;
-  ["analyse", "bilan"].forEach((id) => ($(id).hidden = !actif || ui.modeProf));
-  if (!actif || ui.modeProf) return;
+  ["analyse", "bilan"].forEach((id) => ($(id).hidden = !actif));
+  if (!actif) return;
   if (balise() && !ph().balise) appliquerCouleurs(ph());
   if (!balise() && ph().balise) {      // on quitte le parcours balisé : les couleurs fournies sont retirées, l'élève les cherche lui-même
     const p = ph(); p.marque = {}; p.fonction = {}; p.nombre = {}; p.auto = null; p.choix = {}; p.balise = false;
@@ -1019,7 +973,7 @@ function afficherMots() {
   const p = ph();
   $("outils-auto").hidden = !(balise() && p.mots.some((m, i) => enAttente(p, i)));
   $("mots").innerHTML = motsHtml(p, { cliquable: motsCliquables(), clignoter: state.clignoter, ouvert: ui.ouvert, fonctions: !horsPiste(),
-                                       inconnus: balise() && !p.source, infos: balise() && !p.source });
+                                       inconnus: false, infos: false });
 }
 const liste = (attr, champ, i, opts, v, label, vide = "— choisis —") => `<select ${attr}="${champ}" data-i="${i}" aria-label="${esc(label)}"><option value="">${vide}</option>
   ${opts.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
@@ -1047,7 +1001,7 @@ function afficherEtape() {
   $("indice").innerHTML = e.indice();
   $("prec").disabled = state.etape === 0;
   const attente = p.mots.filter((m, i) => enAttente(p, i)).length;
-  const noteAttente = balise() && attente ? `<p><strong>${attente} mot(s)</strong> ont plusieurs couleurs possibles : clique d'abord sur la bonne.</p>` : "";
+  const noteAttente = balise() && attente ? `<p class="alerte">La page hésite sur <strong>${attente} mot(s)</strong> (marqués d'un « ? ») : appelle ton professeur, qui choisira la bonne couleur.</p>` : "";
 
   if (e.id === "verbe") {
     const l = p.mots.map((m, i) => [m, i]).filter(([, i]) => p.marque[i] === "verbe");
@@ -1088,12 +1042,6 @@ function signaler(msg) { $("alerte").textContent = msg; $("alerte").hidden = fal
 /* ===================== Événements élève ===================== */
 ["nom", "classe", "date"].forEach((id) => $(id).addEventListener("input", (ev) => { state[id] = ev.target.value; sauver(); }));
 $("texte").addEventListener("input", (ev) => { state.texte = ev.target.value; sauver(); });
-if (EXO) {
-  $("texte").readOnly = true;
-  $("bandeau-exercice").hidden = false;
-  $("bandeau-exercice").innerHTML = `📄 Exercice préparé par ton professeur : <strong>${esc(EXO.titre)}</strong>`;
-  if (!location.hash.includes("prof")) $("btn-prof").hidden = true;
-}
 document.querySelectorAll('input[name="parcours"]').forEach((r) => r.addEventListener("change", () => {
   const n = r.value; if (n === state.parcours) return;
   const avant = state.parcours; state.parcours = n; ui.palette = null; ui.modeVoc = ui.modeInf = false;
@@ -1107,16 +1055,16 @@ document.querySelectorAll('input[name="parcours"]').forEach((r) => r.addEventLis
 $("clignoter").addEventListener("change", (ev) => { state.clignoter = ev.target.checked; ui.ouvert = null; sauver(); afficherMots(); });
 
 $("commencer").addEventListener("click", () => {
-  const phrases = EXO ? EXO.phrases.map((x) => x.texte) : decouper($("texte").value);
+  const phrases = decouper($("texte").value);
   if (!phrases.length) { alert("Écris d'abord un texte latin."); return; }
   if (state.phrases.length && !confirm("Recommencer l'analyse ? Le travail déjà fait sur le texte sera effacé.")) return;
-  state.texte = EXO ? EXO.texte : $("texte").value;
-  state.phrases = phrases.map((t, n) => { const p = nouvellePhrase(t); if (EXO) p.source = EXO.phrases[n].marque || {}; return p; });
+  state.texte = $("texte").value;
+  state.phrases = phrases.map(nouvellePhrase);
   state.cur = 0; state.etape = 0; state.aides = [];
   sauver(); afficherTout(); $("analyse").scrollIntoView({ behavior: "smooth" });
 });
 $("recommencer").addEventListener("click", () => {
-  if (!confirm("Tout effacer (nom, analyse et aides) ?")) return;
+  if (!confirm("Tout effacer (nom, texte, analyse et aides) ?")) return;
   state = nouvelEtat(); sauver(); afficherTout();
 });
 $("tabs").addEventListener("click", (ev) => {
@@ -1128,12 +1076,14 @@ $("palette-zone").addEventListener("click", (ev) => {
   ui.palette = ui.palette === b.dataset.palette ? null : b.dataset.palette; afficherPalette();
 });
 $("mots").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button.mot"); if (!b) return;
+  const b = ev.target.closest("button.mot, button.ia"); if (!b) return;
   const p = ph(), i = b.dataset.i;
   if (b.dataset.choix) {
-    delete p.marque[i]; marquer(p, i, b.dataset.choix); p.choix[i] = b.dataset.choix; ui.ouvert = null;
+    delete p.marque[i]; marquer(p, i, b.dataset.choix); p.choix[i] = b.dataset.choix; ui.ouvert = null; ui.bulle = null;
+    if (balise()) noterAide("Cas choisi par le professeur", `${p.mots[i]} → ${NOM_LONG[b.dataset.choix]}`);
     return rafraichir();
   }
+  if (b.dataset.ia) { ui.bulle = ui.bulle === `:${i}` ? null : `:${i}`; return afficherMots(); }
   if (b.dataset.ouvrir) { ui.ouvert = `:${i}`; return afficherMots(); }
   if (horsPiste()) {
     if (!ui.palette) { $("palette-zone").animate?.([{ transform: "scale(1.02)" }, { transform: "none" }], 250); return; }
@@ -1183,76 +1133,6 @@ $("etape-contenu").addEventListener("click", (ev) => {
 });
 $("telecharger").addEventListener("click", telechargerWord);
 
-/* ===================== Espace professeur ===================== */
-const CLE_PROF = "aideTraductionLatine.prof";
-let prof = (() => { const d = { titre: "", texte: "", texteDecoupe: "", parcours: "choix", clignoter: false, phrases: [] };
-  try { return Object.assign(d, JSON.parse(localStorage.getItem(CLE_PROF)) || {}); } catch (e) { return d; } })();
-const sauverProf = () => { try { localStorage.setItem(CLE_PROF, JSON.stringify(prof)); } catch (e) {} };
-function basculerProf(on) {
-  ui.modeProf = on;
-  $("prof").hidden = !on;
-  $("btn-prof").textContent = on ? "← Revenir à la page élève" : "👩‍🏫 Espace professeur";
-  if (on) afficherProf();
-  afficherTout();
-}
-function afficherProf() {
-  $("prof-titre").value = prof.titre; $("prof-texte").value = prof.texte; $("prof-parcours").value = prof.parcours; $("prof-clignoter").checked = prof.clignoter;
-  $("prof-travail").hidden = !prof.phrases.length;
-  if (!prof.phrases.length) return;
-  $("prof-palette").innerHTML = paletteHtml(ui.paletteProf);
-  $("prof-legende").innerHTML = legendeHtml();
-  afficherProfPhrases();
-}
-function afficherProfPhrases() {
-  $("prof-phrases").innerHTML = prof.phrases.map((p, n) => `<div class="prof-phrase"><p class="latin"><strong>Phrase ${n + 1}.</strong> ${esc(p.texte)}</p>
-    <div class="mots">${motsHtml(p, { phrase: n, cliquable: true, clignoter: prof.clignoter, ouvert: ui.ouvertProf, inconnus: true, infos: true })}</div></div>`).join("");
-  let attente = 0, inconnus = 0;
-  prof.phrases.forEach((p) => p.mots.forEach((m, i) => { if (enAttente(p, i)) attente++; if (p.auto && p.auto[i] && p.auto[i].inconnu) inconnus++; }));
-  $("prof-etat").innerHTML = (attente ? `<strong>${attente} mot(s) à trancher</strong> (plusieurs couleurs possibles)` : "✓ Aucun mot à trancher")
-    + ` · ${inconnus} mot(s) hors lexique (« ? ») à vérifier`
-    + (prof.texte !== prof.texteDecoupe ? ` · <strong>le texte a changé depuis le découpage : clique à nouveau sur 🎨.</strong>` : "");
-}
-$("btn-prof").addEventListener("click", () => basculerProf(!ui.modeProf));
-$("prof-titre").addEventListener("input", (e) => { prof.titre = e.target.value; sauverProf(); });
-$("prof-parcours").addEventListener("change", (e) => { prof.parcours = e.target.value; sauverProf(); });
-$("prof-texte").addEventListener("input", (e) => { prof.texte = e.target.value; sauverProf(); if (prof.phrases.length) afficherProfPhrases(); });
-$("prof-clignoter").addEventListener("change", (e) => { prof.clignoter = e.target.checked; ui.ouvertProf = null; sauverProf(); afficherProfPhrases(); });
-$("prof-decouper").addEventListener("click", () => {
-  const phrases = decouper(prof.texte);
-  if (!phrases.length) { alert("Colle d'abord le texte latin."); return; }
-  if (prof.phrases.length && !confirm("Recolorer tout le texte ? Tes corrections de couleurs seront perdues.")) return;
-  prof.phrases = phrases.map((t) => { const p = nouvellePhrase(t); colorerAuto(p); return p; });
-  prof.texteDecoupe = prof.texte; sauverProf(); afficherProf();
-});
-$("prof-palette").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button[data-palette]"); if (!b) return;
-  ui.paletteProf = ui.paletteProf === b.dataset.palette ? null : b.dataset.palette; $("prof-palette").innerHTML = paletteHtml(ui.paletteProf);
-});
-$("prof-phrases").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button.mot"); if (!b) return;
-  const p = prof.phrases[b.dataset.p], i = b.dataset.i;
-  if (b.dataset.choix) { p.marque[i] = b.dataset.choix; ui.ouvertProf = null; }
-  else if (b.dataset.ouvrir) { ui.ouvertProf = `${b.dataset.p}:${i}`; }
-  else if (!ui.paletteProf) { $("prof-palette").animate?.([{ transform: "scale(1.02)" }, { transform: "none" }], 250); return; }
-  else if (ui.paletteProf === "effacer" || p.marque[i] === ui.paletteProf) delete p.marque[i];
-  else p.marque[i] = ui.paletteProf;
-  sauverProf(); afficherProfPhrases();
-});
-$("prof-exporter").addEventListener("click", () => {
-  if (prof.texte !== prof.texteDecoupe && !confirm("Le texte a été modifié depuis le découpage : l'exercice contiendra l'ancien texte. Continuer ?")) return;
-  let attente = 0; prof.phrases.forEach((p) => p.mots.forEach((m, i) => { if (enAttente(p, i)) attente++; }));
-  if (attente && !confirm(`${attente} mot(s) ont encore plusieurs couleurs possibles : ils resteront sans couleur au parcours balisé. Télécharger quand même ?`)) return;
-  const titre = prof.titre.trim() || "Exercice de traduction";
-  const data = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), titre, parcours: prof.parcours, texte: prof.texteDecoupe,
-                 phrases: prof.phrases.map((p) => ({ texte: p.texte, marque: p.marque })) };
-  const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  const html = SOURCE.replace(/(<script id="exercice-data" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-  a.download = "exercice_" + titre.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".html";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-});
 
 /* ===================== Boîte à outils : Gaffiot, déclinaisons, conjugaisons ===================== */
 const NOM_OUTIL = { declinaisons: "Tableau des déclinaisons", conjugaisons: "Tableau des conjugaisons" };
@@ -1436,7 +1316,7 @@ function documentXml() {
   b.push(para(run("Traduction latine – dossier de travail"), { style: "Title" }));
   const parcoursSuivis = [...new Set(state.phrases.map((p) => p.parcours || state.parcours))].map((k) => PARCOURS[k]).join(" ; ");
   b.push(tableau([[R("Nom : ", { b: true }) + R(ou(state.nom)), R("Classe : ", { b: true }) + R(ou(state.classe)), R("Date : ", { b: true }) + R(dateFr(state.date))],
-    [R("Exercice : ", { b: true }) + R(EXO ? EXO.titre : "texte libre"), R("Parcours : ", { b: true }) + R(parcoursSuivis), R("")]], [4400, 2600, 2638], false));
+    [R("Parcours : ", { b: true }) + R(parcoursSuivis), R(""), R("")]], [4400, 2600, 2638], false));
 
   b.push(titre("1. Le texte latin", 1));
   b.push(para(run(state.texte.trim(), { i: true })));
@@ -1468,17 +1348,16 @@ function documentXml() {
     ETAPES.filter((e) => e.cas).forEach((e) => {
       const cas = e.cas === "nom" ? ["nom", "voc"] : [e.cas];
       const mots = idx.filter(([, i]) => cas.includes(p.marque[i]))
-        .map(([m, i]) => `${m}${p.marque[i] === "voc" ? " (vocatif)" : ""} : ${p.fonction[i] || "fonction ?"} – ${p.nombre[i] || "nombre ?"}`);
+        .map(([m, i]) => `${m}${p.marque[i] === "voc" ? " (vocatif)" : ""}${parc === "balise" && p.choix[i] ? " (cas choisi avec le professeur)" : ""} : ${p.fonction[i] || "fonction ?"} – ${p.nombre[i] || "nombre ?"}`);
       if (e.cas === "nom" && p.sujetInclus) mots.push(`sujet contenu dans le verbe${p.pronom.trim() ? " : « " + p.pronom.trim() + " »" : ""}`);
       const rien = parc === "balise" ? "aucun mot à ce cas" : p.aucun[e.cas] ? "aucun mot à ce cas (case cochée par l'élève)" : "non traité";
       lignes.push([`${e.num}. ${NOM_LONG[e.cas]}`, mots.length ? mots.join("\n") : rien]);
     });
-    if (parc === "balise" && !p.source && p.auto) {
-      const choix = idx.filter(([, i]) => p.auto[i] && p.auto[i].keys.length > 1 && p.marque[i])
-        .map(([m, i]) => `${m} : ${p.auto[i].keys.map((k) => ABR[k]).join(" / ")} → ${NOM_LONG[p.marque[i]]}`);
+    if (parc === "balise" && p.auto) {
+      const choix = idx.filter(([, i]) => p.choix[i]).map(([m, i]) => `${m} → ${NOM_LONG[p.choix[i]]}`);
       const ambigus = idx.filter(([, i]) => enAttente(p, i)).map(([m, i]) => `${m} (${p.auto[i].keys.map((k) => NOM_LONG[k]).join(" / ")})`);
-      lignes.push(["Couleurs automatiques (non vérifiées par le professeur)", [choix.length ? "Hypothèses tranchées par l'élève – " + choix.join(" ; ") : "",
-        ambigus.length ? "Non tranchées : " + ambigus.join(" ; ") : ""].filter(Boolean).join("\n") || "Aucune hypothèse multiple."]);
+      if (choix.length || ambigus.length) lignes.push(["Cas incertains (la page a hésité)", [choix.length ? "Choisis avec le professeur : " + choix.join(" ; ") : "",
+        ambigus.length ? "Non tranchés : " + ambigus.join(" ; ") : ""].filter(Boolean).join("\n")]);
     }
     if (parc === "trace" && nonColores) lignes.push(["Mots laissés en noir", nonColores]);
     b.push(tableau(lignes.map((l, r) => (r === 0 ? l : [R(l[0], { b: true }), R(l[1])])), [2600, L - 2600]));
