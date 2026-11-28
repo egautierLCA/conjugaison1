@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aide à la traduction</title>
+<style>
+  :root {
+    --bg: #f7f8fb; --surface: #ffffff; --text: #1d2433; --muted: #5a6478;
+    --accent: #2f5aa8; --accent-text: #ffffff; --border: #d5dae3; --head: #e3eaf6;
+    --verbe: #b3261e; --verbe-bg: #fbe4e2;
+    --sujet: #1f4e9a; --sujet-bg: #dfe9fb;
+    --cod: #2e7d32; --cod-bg: #def3df;
+    --autre: #a35400; --autre-bg: #fdebd3;
+    --hint-bg: #fff8db; --hint-border: #e7cf6a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171d; --surface: #1d2129; --text: #e6e9ef; --muted: #a2abbb;
+      --accent: #7ea6ef; --accent-text: #0f1420; --border: #353b47; --head: #263049;
+      --verbe: #ff9b93; --verbe-bg: #4a2422; --sujet: #9cbcff; --sujet-bg: #23304d;
+      --cod: #8fd694; --cod-bg: #213a24; --autre: #ffbf73; --autre-bg: #46321a;
+      --hint-bg: #3a3420; --hint-border: #7a6a2c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171d; --surface: #1d2129; --text: #e6e9ef; --muted: #a2abbb;
+    --accent: #7ea6ef; --accent-text: #0f1420; --border: #353b47; --head: #263049;
+    --verbe: #ff9b93; --verbe-bg: #4a2422; --sujet: #9cbcff; --sujet-bg: #23304d;
+    --cod: #8fd694; --cod-bg: #213a24; --autre: #ffbf73; --autre-bg: #46321a;
+    --hint-bg: #3a3420; --hint-border: #7a6a2c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: Arial, Helvetica, "Segoe UI", system-ui, sans-serif; line-height: 1.5;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+  label { font-weight: bold; font-size: .9rem; }
+  input, select, textarea {
+    font: inherit; font-size: .95rem; padding: 7px 9px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--bg); color: var(--text); width: 100%;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .grid3 div { display: flex; flex-direction: column; gap: 4px; }
+  button {
+    font: inherit; font-weight: bold; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text);
+  }
+  button.sec { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { padding: 5px 11px; font-size: .9rem; }
+  .tabs button[aria-pressed="false"] { background: transparent; color: var(--accent); }
+  .latin { font-size: 1.05rem; font-style: italic; margin: 0 0 10px; }
+  .mots { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mot {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 48px;
+    padding: 5px 10px; border-radius: 8px; border: 2px solid var(--border);
+    background: var(--bg); color: var(--text); font-weight: normal; font-size: 1.05rem;
+  }
+  .mot small { font-size: .72rem; font-weight: bold; min-height: 1em; }
+  .mot.inactif { cursor: default; }
+  .mot.verbe { border-color: var(--verbe); background: var(--verbe-bg); color: var(--verbe); font-weight: bold; }
+  .mot.sujet { border-color: var(--sujet); background: var(--sujet-bg); color: var(--sujet); font-weight: bold; }
+  .mot.cod   { border-color: var(--cod);   background: var(--cod-bg);   color: var(--cod);   font-weight: bold; }
+  .mot.autre { border-color: var(--autre); background: var(--autre-bg); color: var(--autre); font-weight: bold; }
+  .legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 10px; }
+  .legende span::before { content: "■ "; }
+  .legende .verbe::before { color: var(--verbe); } .legende .sujet::before { color: var(--sujet); }
+  .legende .cod::before { color: var(--cod); } .legende .autre::before { color: var(--autre); }
+  .etapes { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
+  .etapes button { font-size: .85rem; padding: 5px 9px; }
+  .etapes button[aria-current="false"] { background: transparent; color: var(--accent); }
+  .consigne { margin: 0 0 10px; }
+  .indice { background: var(--hint-bg); border: 1px solid var(--hint-border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .liste { margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .liste .ligne { display: grid; grid-template-columns: minmax(90px, 140px) 1fr; gap: 8px; align-items: center; }
+  .vide { color: var(--muted); font-style: italic; }
+  .chk { display: flex; gap: 8px; align-items: center; font-weight: normal; margin-top: 10px; }
+  .chk input { width: auto; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: middle; }
+  th { background: var(--head); font-size: .88rem; }
+  .vocab { min-width: 600px; }
+  .vocab td:first-child { font-weight: bold; white-space: nowrap; }
+  .ref table { font-size: .88rem; min-width: 560px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; font-weight: bold; color: var(--accent); }
+  .aides li { font-size: .9rem; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aide à la traduction latine</h1>
+  <p class="sub">Une méthode pas à pas : verbe → sujet → COD → autres mots → vocabulaire → traduction.</p>
+
+  <!-- 1. Identité + texte -->
+  <section class="card" aria-labelledby="t-depart">
+    <h2 id="t-depart">1. Ton texte</h2>
+    <div class="grid3">
+      <div><label for="nom">Nom et prénom</label><input id="nom" autocomplete="name"></div>
+      <div><label for="classe">Classe</label><input id="classe" placeholder="ex. : 4e B"></div>
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+    </div>
+    <div style="margin-top:12px">
+      <label for="texte">Texte latin à traduire</label>
+      <textarea id="texte" rows="4" placeholder="Colle ou recopie ici le texte latin, par exemple : Puella rosam amat. Agricolae in agris laborant."></textarea>
+    </div>
+    <div class="row">
+      <button id="commencer">Commencer l'analyse</button>
+      <button id="recommencer" class="sec">Tout effacer</button>
+    </div>
+  </section>
+
+  <!-- 2. Analyse -->
+  <section class="card" id="analyse" hidden aria-labelledby="t-analyse">
+    <h2 id="t-analyse">2. Analyse, phrase par phrase</h2>
+    <div class="tabs" id="tabs" role="group" aria-label="Choisir la phrase"></div>
+    <p class="latin" id="phrase-latine"></p>
+    <div class="mots" id="mots"></div>
+    <div class="legende">
+      <span class="verbe">verbe conjugué</span><span class="sujet">sujet</span>
+      <span class="cod">COD</span><span class="autre">autres mots</span>
+    </div>
+  </section>
+
+  <section class="card" id="panneau" hidden aria-live="polite">
+    <div class="etapes" id="etapes" role="group" aria-label="Étapes de la méthode"></div>
+    <h2 id="etape-titre"></h2>
+    <p class="consigne" id="etape-consigne"></p>
+    <div id="etape-contenu"></div>
+    <div class="row">
+      <button id="btn-indice" class="sec">💡 Afficher l'indice</button>
+    </div>
+    <div class="indice" id="indice" hidden></div>
+    <div class="row" style="justify-content:space-between">
+      <button id="prec" class="sec">← Étape précédente</button>
+      <button id="suiv">Étape suivante →</button>
+    </div>
+  </section>
+
+  <!-- 3. Tableaux de référence -->
+  <section class="card ref" id="references" hidden>
+    <h2>Tableaux de référence</h2>
+    <p class="vide" style="margin:0">Ouvrir un tableau compte comme une aide (il sera noté dans ton dossier).</p>
+    <details data-aide="Tableau des déclinaisons">
+      <summary>Les 5 déclinaisons</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Cas</th><th>1re<br>rosa, f.</th><th>2e<br>dominus, m.</th><th>2e neutre<br>templum, n.</th><th>3e<br>consul, m.</th><th>3e neutre<br>corpus, n.</th><th>4e<br>manus, f.</th><th>5e<br>res, f.</th></tr></thead>
+          <tbody>
+            <tr><th colspan="8">Singulier</th></tr>
+            <tr><td>Nominatif</td><td>ros-a</td><td>domin-us</td><td>templ-um</td><td>consul</td><td>corpus</td><td>man-us</td><td>r-es</td></tr>
+            <tr><td>Vocatif</td><td>ros-a</td><td>domin-e</td><td>templ-um</td><td>consul</td><td>corpus</td><td>man-us</td><td>r-es</td></tr>
+            <tr><td>Accusatif</td><td>ros-am</td><td>domin-um</td><td>templ-um</td><td>consul-em</td><td>corpus</td><td>man-um</td><td>r-em</td></tr>
+            <tr><td>Génitif</td><td>ros-ae</td><td>domin-i</td><td>templ-i</td><td>consul-is</td><td>corpor-is</td><td>man-us</td><td>r-ei</td></tr>
+            <tr><td>Datif</td><td>ros-ae</td><td>domin-o</td><td>templ-o</td><td>consul-i</td><td>corpor-i</td><td>man-ui</td><td>r-ei</td></tr>
+            <tr><td>Ablatif</td><td>ros-a</td><td>domin-o</td><td>templ-o</td><td>consul-e</td><td>corpor-e</td><td>man-u</td><td>r-e</td></tr>
+            <tr><th colspan="8">Pluriel</th></tr>
+            <tr><td>Nominatif</td><td>ros-ae</td><td>domin-i</td><td>templ-a</td><td>consul-es</td><td>corpor-a</td><td>man-us</td><td>r-es</td></tr>
+            <tr><td>Vocatif</td><td>ros-ae</td><td>domin-i</td><td>templ-a</td><td>consul-es</td><td>corpor-a</td><td>man-us</td><td>r-es</td></tr>
+            <tr><td>Accusatif</td><td>ros-as</td><td>domin-os</td><td>templ-a</td><td>consul-es</td><td>corpor-a</td><td>man-us</td><td>r-es</td></tr>
+            <tr><td>Génitif</td><td>ros-arum</td><td>domin-orum</td><td>templ-orum</td><td>consul-um</td><td>corpor-um</td><td>man-uum</td><td>r-erum</td></tr>
+            <tr><td>Datif</td><td>ros-is</td><td>domin-is</td><td>templ-is</td><td>consul-ibus</td><td>corpor-ibus</td><td>man-ibus</td><td>r-ebus</td></tr>
+            <tr><td>Ablatif</td><td>ros-is</td><td>domin-is</td><td>templ-is</td><td>consul-ibus</td><td>corpor-ibus</td><td>man-ibus</td><td>r-ebus</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details data-aide="Tableau des terminaisons verbales">
+      <summary>Terminaisons des verbes et verbe être</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Personne</th><th>Présent<br>(amo)</th><th>Imparfait<br>(-ba-)</th><th>Futur<br>(-b- / -e-)</th><th>Parfait<br>(radical du parfait)</th><th>Être : présent</th><th>Être : parfait</th></tr></thead>
+          <tbody>
+            <tr><td>P1 (je)</td><td>am-o</td><td>ama-ba-m</td><td>ama-b-o</td><td>amav-i</td><td>sum</td><td>fu-i</td></tr>
+            <tr><td>P2 (tu)</td><td>ama-s</td><td>ama-ba-s</td><td>ama-bi-s</td><td>amav-isti</td><td>es</td><td>fu-isti</td></tr>
+            <tr><td>P3 (il, elle)</td><td>ama-t</td><td>ama-ba-t</td><td>ama-bi-t</td><td>amav-it</td><td>est</td><td>fu-it</td></tr>
+            <tr><td>P4 (nous)</td><td>ama-mus</td><td>ama-ba-mus</td><td>ama-bi-mus</td><td>amav-imus</td><td>sumus</td><td>fu-imus</td></tr>
+            <tr><td>P5 (vous)</td><td>ama-tis</td><td>ama-ba-tis</td><td>ama-bi-tis</td><td>amav-istis</td><td>estis</td><td>fu-istis</td></tr>
+            <tr><td>P6 (ils, elles)</td><td>ama-nt</td><td>ama-ba-nt</td><td>ama-bu-nt</td><td>amav-erunt</td><td>sunt</td><td>fu-erunt</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="vide">Futur : 1re et 2e conjugaisons en -bo, -bis, -bit… ; 3e, 4e et mixte en -am, -es, -et… (legam, leges, leget).</p>
+    </details>
+  </section>
+
+  <!-- 4. Aides + export -->
+  <section class="card" id="bilan" hidden>
+    <h2>Aides utilisées</h2>
+    <ul class="aides" id="aides"></ul>
+    <div class="row">
+      <button id="telecharger">⬇ Télécharger mon travail (Word)</button>
+    </div>
+    <p class="vide" style="margin:8px 0 0">Le fichier contient le texte latin, ta démarche étape par étape, les aides utilisées et ta traduction.
+      Ton travail est aussi enregistré dans ce navigateur.</p>
+  </section>
+</main>
+
+<script>
+/* ===================== Données de la méthode ===================== */
+const ETAPES = [
+  { id: "verbe", titre: "Étape 1 – Le verbe conjugué", role: "verbe",
+    consigne: "Clique sur le ou les verbes conjugués de la phrase, puis indique leur temps et leur personne.",
+    indice: "Un verbe conjugué porte une terminaison de personne : -o / -m, -s, -t, -mus, -tis, -nt (au parfait : -i, -isti, -it, -imus, -istis, -erunt). En latin, le verbe est souvent placé à la fin de la phrase. N'oublie pas le verbe être : est, sunt, erat, fuit…" },
+  { id: "sujet", titre: "Étape 2 – Le sujet", role: "sujet",
+    consigne: "Clique sur le sujet (et les mots qui l'accompagnent). S'il n'y a pas de sujet écrit, coche la case.",
+    indice: "Le sujet est au nominatif et s'accorde avec le verbe : verbe en -t → sujet au singulier ; verbe en -nt → sujet au pluriel. Nominatif singulier : -a, -us, -er, -um, -es… ; pluriel : -ae, -i, -a, -es, -us. Si aucun mot n'est au nominatif, le sujet est contenu dans la terminaison du verbe (il, elle, ils, nous…)." },
+  { id: "cod", titre: "Étape 3 – Le COD", role: "cod",
+    consigne: "Clique sur le complément d'objet direct (COD). S'il n'y en a pas, coche la case.",
+    indice: "Le COD est à l'accusatif : -am, -um, -em, -us (sg.) ; -as, -os, -es, -a (pl.). Il répond à la question « sujet + verbe + qui ? / quoi ? ». Attention : un accusatif placé après une préposition (ad, in, per, ante, post…) n'est pas un COD. Avec le verbe être, il n'y a pas de COD : le mot au nominatif est attribut." },
+  { id: "autre", titre: "Étape 4 – Les autres mots", role: "autre",
+    consigne: "Clique sur les mots restants et indique pour chacun son cas ou sa nature.",
+    indice: "Génitif (-ae, -i, -is, -arum, -orum, -um) : complément du nom, « de… ». Datif (-ae, -o, -i, -is, -ibus) : « à…, pour… ». Ablatif (-a, -o, -e, -is, -ibus) : moyen, manière, lieu, temps : « par, avec, dans… ». Vocatif : on interpelle quelqu'un (« ô… »). Les prépositions (in, ad, cum, ex…) et les mots invariables (et, sed, non, -que…) ne se déclinent pas." },
+  { id: "vocab", titre: "Étape 5 – Le vocabulaire", role: null,
+    consigne: "Pour chaque mot, écris sa forme du dictionnaire et son sens. Tu peux chercher dans le Gaffiot.",
+    indice: "Le dictionnaire classe les noms au nominatif singulier (puellam → puella), les adjectifs au masculin singulier (bonam → bonus) et les verbes au présent P1 (amat → amo, videt → video). Si tu ne trouves pas un verbe, c'est peut-être un parfait au radical différent (vidit → video)." },
+  { id: "trad", titre: "Étape 6 – La traduction", role: null,
+    consigne: "Écris d'abord une traduction mot à mot, puis une traduction en bon français.",
+    indice: "Pour le mot à mot, suis l'ordre : sujet → verbe → COD → compléments. Ensuite, relis ta phrase française : elle doit être correcte et naturelle. Vérifie le temps du verbe (présent, imparfait, parfait → passé composé…)." },
+];
+const NATURES = ["", "génitif", "datif", "ablatif", "vocatif", "accusatif (après préposition)", "attribut du sujet",
+                 "préposition", "mot invariable (et, sed, non…)", "autre"];
+const ABREV = { verbe: "V", sujet: "S", cod: "COD", autre: "?" };
+const CLE = "aideTraductionLatine.v1";
+
+/* ===================== État ===================== */
+let state = nouvelEtat();
+function nouvelEtat() {
+  return { nom: "", classe: "", date: new Date().toISOString().slice(0, 10), texte: "",
+           phrases: [], cur: 0, etape: 0, aides: [] };
+}
+function nouvellePhrase(texte) {
+  return { texte, mots: texte.match(/[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]+/g) || [],
+           roles: {}, nature: {}, analyse: {}, sujetInclus: false, pronom: "", sansCOD: false,
+           dico: {}, sens: {}, motamot: "", trad: "" };
+}
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(state)); } catch (e) {} }
+function charger() {
+  try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && Array.isArray(s.phrases)) state = Object.assign(nouvelEtat(), s); } catch (e) {}
+}
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ph = () => state.phrases[state.cur];
+
+function decouper(texte) {
+  return (texte.match(/[^.!?;]+[.!?;]*/g) || []).map((s) => s.trim()).filter((s) => /[A-Za-zÀ-ÿ]/.test(s));
+}
+
+/* ===================== Aides ===================== */
+function noterAide(type, detail) {
+  const etape = ETAPES[state.etape].titre.replace(/^Étape \d – /, "");
+  const deja = state.aides.some((a) => a.phrase === state.cur + 1 && a.etape === etape && a.type === type && a.detail === detail);
+  if (deja) return;
+  const d = new Date();
+  state.aides.push({ heure: d.toTimeString().slice(0, 5), phrase: state.cur + 1, etape, type, detail });
+  sauver(); afficherAides();
+}
+function afficherAides() {
+  const ul = $("aides");
+  if (!state.aides.length) { ul.innerHTML = '<li class="vide">Aucune aide utilisée pour l\'instant.</li>'; return; }
+  ul.innerHTML = state.aides.map((a) =>
+    `<li>${esc(a.heure)} – phrase ${a.phrase} (${esc(a.etape)}) : <strong>${esc(a.type)}</strong>${a.detail ? " – " + esc(a.detail) : ""}</li>`).join("");
+}
+
+/* ===================== Affichage ===================== */
+function afficherTout() {
+  $("nom").value = state.nom; $("classe").value = state.classe; $("date").value = state.date; $("texte").value = state.texte;
+  const actif = state.phrases.length > 0;
+  ["analyse", "panneau", "references", "bilan"].forEach((id) => ($(id).hidden = !actif));
+  if (!actif) return;
+  $("tabs").innerHTML = state.phrases.map((p, i) =>
+    `<button data-i="${i}" aria-pressed="${i === state.cur}">Phrase ${i + 1}</button>`).join("");
+  $("phrase-latine").textContent = ph().texte;
+  afficherMots(); afficherEtape(); afficherAides();
+}
+
+function afficherMots() {
+  const p = ph(), role = ETAPES[state.etape].role;
+  $("mots").innerHTML = p.mots.map((m, i) => {
+    const r = p.roles[i] || "";
+    const lab = r === "autre" ? (abrevNature(p.nature[i]) || "?") : (ABREV[r] || "");
+    return `<button class="mot ${r} ${role ? "" : "inactif"}" data-i="${i}" ${role ? "" : 'tabindex="-1"'}
+      aria-label="${esc(m)}${r ? " : " + r : ""}">${esc(m)}<small>${esc(lab)}</small></button>`;
+  }).join("");
+}
+function abrevNature(n) {
+  return { "génitif": "G", "datif": "D", "ablatif": "Abl", "vocatif": "Voc", "accusatif (après préposition)": "Acc",
+           "attribut du sujet": "Attr", "préposition": "Prép", "mot invariable (et, sed, non…)": "Inv", "autre": "…" }[n] || "";
+}
+
+function motsDe(role) { const p = ph(); return p.mots.map((m, i) => [m, i]).filter(([, i]) => p.roles[i] === role); }
+
+function afficherEtape() {
+  const e = ETAPES[state.etape], p = ph();
+  $("etapes").innerHTML = ETAPES.map((x, i) =>
+    `<button data-e="${i}" aria-current="${i === state.etape ? "step" : "false"}">${i + 1}. ${x.titre.replace(/^Étape \d – /, "")}</button>`).join("");
+  $("etape-titre").textContent = e.titre;
+  $("etape-consigne").textContent = e.consigne;
+  $("indice").hidden = true; $("indice").textContent = e.indice;
+  $("prec").disabled = state.etape === 0;
+  $("suiv").textContent = state.etape === ETAPES.length - 1
+    ? (state.cur < state.phrases.length - 1 ? "Phrase suivante →" : "Terminé ✓") : "Étape suivante →";
+  const c = $("etape-contenu");
+  const vide = (t) => `<p class="vide">${t}</p>`;
+
+  if (e.id === "verbe") {
+    const l = motsDe("verbe");
+    c.innerHTML = l.length ? `<div class="liste">${l.map(([m, i]) =>
+      `<div class="ligne"><strong>${esc(m)}</strong><input data-champ="analyse" data-i="${i}" value="${esc(p.analyse[i])}"
+        placeholder="temps et personne (ex. : présent, P3)" aria-label="Temps et personne de ${esc(m)}"></div>`).join("")}</div>`
+      : vide("Aucun verbe choisi : clique sur un mot de la phrase.");
+  } else if (e.id === "sujet") {
+    const l = motsDe("sujet");
+    c.innerHTML = (l.length ? `<p>Sujet choisi : <strong>${l.map(([m]) => esc(m)).join(" ")}</strong></p>` : vide("Aucun mot choisi."))
+      + `<label class="chk"><input type="checkbox" data-champ="sujetInclus" ${p.sujetInclus ? "checked" : ""}> Le sujet n'est pas écrit : il est contenu dans la terminaison du verbe.</label>`
+      + `<div class="ligne" style="margin-top:8px;display:${p.sujetInclus ? "grid" : "none"};grid-template-columns:minmax(90px,140px) 1fr;gap:8px;align-items:center" id="ligne-pronom">
+           <label for="pronom">Pronom sujet</label><input id="pronom" data-champ="pronom" value="${esc(p.pronom)}" placeholder="il, elle, nous…"></div>`;
+  } else if (e.id === "cod") {
+    const l = motsDe("cod");
+    c.innerHTML = (l.length ? `<p>COD choisi : <strong>${l.map(([m]) => esc(m)).join(" ")}</strong></p>` : vide("Aucun mot choisi."))
+      + `<label class="chk"><input type="checkbox" data-champ="sansCOD" ${p.sansCOD ? "checked" : ""}> Il n'y a pas de COD dans cette phrase.</label>`;
+  } else if (e.id === "autre") {
+    const l = motsDe("autre");
+    c.innerHTML = l.length ? `<div class="liste">${l.map(([m, i]) =>
+      `<div class="ligne"><strong>${esc(m)}</strong><select data-champ="nature" data-i="${i}" aria-label="Cas ou nature de ${esc(m)}">
+        ${NATURES.map((n) => `<option value="${esc(n)}" ${p.nature[i] === n ? "selected" : ""}>${n ? esc(n) : "— choisis —"}</option>`).join("")}
+      </select></div>`).join("")}</div>` : vide("Aucun mot choisi : clique sur les mots qui ne sont ni verbe, ni sujet, ni COD.");
+  } else if (e.id === "vocab") {
+    c.innerHTML = `<div class="table-wrap"><table class="vocab"><thead><tr><th>Mot</th><th>Forme du dictionnaire</th><th>Gaffiot</th><th>Sens</th></tr></thead><tbody>
+      ${p.mots.map((m, i) => `<tr><td>${esc(m)}</td>
+        <td><input data-champ="dico" data-i="${i}" value="${esc(p.dico[i])}" placeholder="ex. : puella" aria-label="Forme du dictionnaire de ${esc(m)}"></td>
+        <td><button class="sec" data-gaffiot="${i}" title="Chercher dans le Gaffiot">🔎</button></td>
+        <td><input data-champ="sens" data-i="${i}" value="${esc(p.sens[i])}" aria-label="Sens de ${esc(m)}"></td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="vide">🔎 cherche la forme du dictionnaire si tu l'as écrite, sinon le mot tel qu'il est dans le texte (sur <a href="https://www.gaffiot.fr/" target="_blank" rel="noopener">gaffiot.fr</a>).</p>`;
+  } else if (e.id === "trad") {
+    c.innerHTML = `<label for="motamot">Traduction mot à mot</label>
+      <textarea id="motamot" data-champ="motamot">${esc(p.motamot)}</textarea>
+      <div style="height:10px"></div>
+      <label for="trad">Traduction en bon français</label>
+      <textarea id="trad" data-champ="trad">${esc(p.trad)}</textarea>`;
+  }
+}
+
+/* ===================== Événements ===================== */
+["nom", "classe", "date"].forEach((id) => $(id).addEventListener("input", (ev) => { state[id] = ev.target.value; sauver(); }));
+$("texte").addEventListener("input", (ev) => { state.texte = ev.target.value; sauver(); });
+
+$("commencer").addEventListener("click", () => {
+  const phrases = decouper($("texte").value);
+  if (!phrases.length) { alert("Écris d'abord un texte latin."); return; }
+  if (state.phrases.length && !confirm("Recommencer l'analyse ? Le travail déjà fait sur le texte sera effacé.")) return;
+  state.texte = $("texte").value;
+  state.phrases = phrases.map(nouvellePhrase); state.cur = 0; state.etape = 0; state.aides = [];
+  sauver(); afficherTout(); $("analyse").scrollIntoView({ behavior: "smooth" });
+});
+$("recommencer").addEventListener("click", () => {
+  if (!confirm("Tout effacer (nom, texte, analyse et aides) ?")) return;
+  state = nouvelEtat(); sauver(); afficherTout();
+});
+$("tabs").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-i]"); if (!b) return;
+  state.cur = +b.dataset.i; state.etape = 0; sauver(); afficherTout();
+});
+$("mots").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button.mot"); const role = ETAPES[state.etape].role;
+  if (!b || !role) return;
+  const p = ph(), i = b.dataset.i;
+  if (p.roles[i] === role) delete p.roles[i]; else p.roles[i] = role;
+  if (role === "cod" && p.roles[i]) p.sansCOD = false;
+  sauver(); afficherMots(); afficherEtape();
+});
+$("etapes").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-e]"); if (!b) return;
+  state.etape = +b.dataset.e; sauver(); afficherMots(); afficherEtape();
+});
+$("prec").addEventListener("click", () => { if (state.etape > 0) { state.etape--; sauver(); afficherMots(); afficherEtape(); } });
+$("suiv").addEventListener("click", () => {
+  if (state.etape < ETAPES.length - 1) state.etape++;
+  else if (state.cur < state.phrases.length - 1) { state.cur++; state.etape = 0; }
+  else { $("bilan").scrollIntoView({ behavior: "smooth" }); return; }
+  sauver(); afficherTout(); $("analyse").scrollIntoView({ behavior: "smooth" });
+});
+$("btn-indice").addEventListener("click", () => {
+  const ind = $("indice"); ind.hidden = !ind.hidden;
+  if (!ind.hidden) noterAide("Indice", "");
+});
+$("etape-contenu").addEventListener("input", (ev) => {
+  const t = ev.target, champ = t.dataset.champ; if (!champ) return;
+  const p = ph();
+  if (t.type === "checkbox") {
+    p[champ] = t.checked;
+    if (champ === "sansCOD" && t.checked) Object.keys(p.roles).forEach((k) => { if (p.roles[k] === "cod") delete p.roles[k]; });
+    sauver(); afficherMots(); afficherEtape(); return;
+  }
+  if (t.dataset.i !== undefined) p[champ][t.dataset.i] = t.value; else p[champ] = t.value;
+  sauver();
+  if (champ === "nature") afficherMots();
+});
+$("etape-contenu").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-gaffiot]"); if (!b) return;
+  const p = ph(), i = b.dataset.gaffiot;
+  const mot = ((p.dico[i] || "").trim() || p.mots[i]).toLowerCase();
+  noterAide("Recherche Gaffiot", `${p.mots[i]} → « ${mot} »`);
+  window.open("https://www.gaffiot.fr/#" + encodeURIComponent(mot), "_blank", "noopener");
+});
+document.querySelectorAll("details[data-aide]").forEach((d) =>
+  d.addEventListener("toggle", () => { if (d.open && state.phrases.length) noterAide("Tableau de référence", d.dataset.aide); }));
+$("telecharger").addEventListener("click", telechargerWord);
+
+/* ===================== Export Word (.docx, sans bibliothèque) ===================== */
+const COUL = { verbe: "B3261E", sujet: "1F4E9A", cod: "2E7D32", autre: "A35400" };
+const NOM_ROLE = { verbe: "verbe", sujet: "sujet", cod: "COD", autre: "autre" };
+const x = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function run(texte, o = {}) {
+  const rPr = '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' + (o.b ? "<w:b/>" : "") + (o.i ? "<w:i/>" : "")
+    + (o.color ? `<w:color w:val="${o.color}"/>` : "") + (o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : "") + "</w:rPr>";
+  return String(texte ?? "").split("\n").map((l, k) => `<w:r>${rPr}${k ? "<w:br/>" : ""}<w:t xml:space="preserve">${x(l)}</w:t></w:r>`).join("");
+}
+function para(contenu, o = {}) {
+  const pPr = (o.style || o.after !== undefined || o.keep) ? "<w:pPr>" + (o.style ? `<w:pStyle w:val="${o.style}"/>` : "")
+    + (o.keep ? "<w:keepNext/>" : "") + (o.after !== undefined ? `<w:spacing w:after="${o.after}"/>` : "") + "</w:pPr>" : "";
+  return `<w:p>${pPr}${Array.isArray(contenu) ? contenu.join("") : (contenu.startsWith("<w:r>") ? contenu : run(contenu))}</w:p>`;
+}
+const titre = (t, n) => para(run(t), { style: "Heading" + n });
+function tableau(lignes, largeurs, entete = true) {
+  const bord = ["top", "left", "bottom", "right", "insideH", "insideV"].map((b) => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="8C96A8"/>`).join("");
+  const total = largeurs.reduce((a, b) => a + b, 0);
+  let xml = `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblBorders>${bord}</w:tblBorders><w:tblLayout w:type="fixed"/>`
+    + `<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr>`
+    + `<w:tblGrid>${largeurs.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`;
+  lignes.forEach((l, r) => {
+    const h = entete && r === 0;
+    xml += `<w:tr>${h ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}` + l.map((c, k) =>
+      `<w:tc><w:tcPr><w:tcW w:w="${largeurs[k]}" w:type="dxa"/>${h ? '<w:shd w:val="clear" w:color="auto" w:fill="DCE5F4"/>' : ""}</w:tcPr>`
+      + para(c.startsWith("<w:r>") ? c : run(c, { b: h, sz: 20 }), { after: 0 }) + "</w:tc>").join("") + "</w:tr>";
+  });
+  return xml + "</w:tbl>" + para("", { after: 80 });
+}
+const ou = (v, def = "—") => (String(v ?? "").trim() ? String(v).trim() : def);
+function dateFr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ou(iso); }
+
+function documentXml() {
+  const b = [];
+  const L = 9638; // largeur utile A4 (marges 2 cm), en vingtièmes de point
+  b.push(para(run("Traduction latine – dossier de travail"), { style: "Title" }));
+  b.push(tableau([
+    [run("Nom : ", { b: true, sz: 20 }) + run(ou(state.nom), { sz: 20 }), run("Classe : ", { b: true, sz: 20 }) + run(ou(state.classe), { sz: 20 }),
+     run("Date : ", { b: true, sz: 20 }) + run(dateFr(state.date), { sz: 20 })]], [4400, 2600, 2638], false));
+
+  b.push(titre("1. Le texte latin", 1));
+  b.push(para(run(state.texte.trim(), { i: true })));
+
+  b.push(titre("2. Ma démarche", 1));
+  b.push(para([run("Code couleur : ", { sz: 18 }), run("verbe conjugué", { b: true, color: COUL.verbe, sz: 18 }), run(" · ", { sz: 18 }),
+    run("sujet", { b: true, color: COUL.sujet, sz: 18 }), run(" · ", { sz: 18 }), run("COD", { b: true, color: COUL.cod, sz: 18 }),
+    run(" · ", { sz: 18 }), run("autres mots", { b: true, color: COUL.autre, sz: 18 })]));
+
+  state.phrases.forEach((p, n) => {
+    b.push(titre(`Phrase ${n + 1}`, 2));
+    b.push(para(p.mots.map((m, i) => {
+      const r = p.roles[i];
+      return run((i ? " " : "") + m, r ? { b: true, color: COUL[r] } : {});
+    }), { keep: true }));
+    const mots = (role) => p.mots.map((m, i) => [m, i]).filter(([, i]) => p.roles[i] === role);
+    const verbes = mots("verbe").map(([m, i]) => `${m} (${ou(p.analyse[i], "temps et personne non précisés")})`).join(" ; ");
+    const sujet = [mots("sujet").map(([m]) => m).join(" "), p.sujetInclus ? `sujet contenu dans le verbe${p.pronom.trim() ? " : « " + p.pronom.trim() + " »" : ""}` : ""]
+      .filter(Boolean).join(" – ");
+    const cod = p.sansCOD ? "pas de COD" : mots("cod").map(([m]) => m).join(" ");
+    const autres = mots("autre").map(([m, i]) => `${m} : ${ou(p.nature[i], "non précisé")}`).join(" ; ");
+    const nonAnalyses = p.mots.filter((m, i) => !p.roles[i]).join(", ");
+    const lignes = [["Étape", "Ma réponse"],
+      ["1. Verbe conjugué", ou(verbes)], ["2. Sujet", ou(sujet)], ["3. COD", ou(cod)], ["4. Autres mots", ou(autres)]];
+    if (nonAnalyses) lignes.push(["Mots non analysés", nonAnalyses]);
+    b.push(tableau(lignes.map((l, r) => r === 0 ? l : [run(l[0], { b: true, sz: 20 }), run(l[1], { sz: 20 })]), [2600, L - 2600]));
+    b.push(para(run("5. Vocabulaire", { b: true }), { keep: true, after: 60 }));
+    b.push(tableau([["Mot du texte", "Forme du dictionnaire", "Sens"],
+      ...p.mots.map((m, i) => [run(m, { b: true, sz: 20 }), run(ou(p.dico[i]), { sz: 20 }), run(ou(p.sens[i]), { sz: 20 })])], [2400, 3000, L - 5400]));
+    b.push(para(run("6. Traduction", { b: true }), { keep: true, after: 60 }));
+    b.push(tableau([
+      [run("Mot à mot", { b: true, sz: 20 }), run(ou(p.motamot), { sz: 20 })],
+      [run("En bon français", { b: true, sz: 20 }), run(ou(p.trad), { sz: 20 })]], [2600, L - 2600], false));
+  });
+
+  b.push(titre("3. Les aides utilisées", 1));
+  if (!state.aides.length) b.push(para(run("Aucune aide utilisée.", { i: true })));
+  else {
+    const compte = {};
+    state.aides.forEach((a) => (compte[a.type] = (compte[a.type] || 0) + 1));
+    b.push(para(run("Bilan : " + Object.entries(compte).map(([t, c]) => `${t} × ${c}`).join(" ; "), { b: true })));
+    b.push(tableau([["Heure", "Phrase", "Étape", "Aide", "Détail"],
+      ...state.aides.map((a) => [a.heure, String(a.phrase), a.etape, a.type, a.detail || "—"].map((v) => run(v, { sz: 20 })))],
+      [900, 900, 2000, 2200, L - 6000]));
+  }
+
+  b.push(titre("4. Ma traduction", 1));
+  const complet = state.phrases.map((p) => p.trad.trim()).filter(Boolean).join(" ");
+  b.push(para(run(ou(complet, "(traduction non rédigée)"))));
+
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + b.join("")
+    + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>'
+    + "</w:body></w:document>";
+}
+
+const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+  + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+  + '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:eastAsia="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault>'
+  + '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+  + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3864"/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="2F5AA8"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="1D2433"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>'
+  + "</w:styles>";
+
+const FICHIERS_FIXES = {
+  "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+  "_rels/.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+  "word/_rels/document.xml.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+};
+
+/* Archive ZIP minimale (sans compression) */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zip(fichiers) {
+  const enc = new TextEncoder(), d = new Date();
+  const heure = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const jour = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const parts = [], central = []; let offset = 0;
+  for (const [nom, contenu] of Object.entries(fichiers)) {
+    const n = enc.encode(nom), data = enc.encode(contenu), crc = crc32(data);
+    const loc = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, heure, 2], [12, jour, 2], [14, crc, 4],
+     [18, data.length, 4], [22, data.length, 4], [26, n.length, 2], [28, 0, 2]]
+      .forEach(([o, v, s]) => s === 4 ? loc.setUint32(o, v, true) : loc.setUint16(o, v, true));
+    const cen = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, heure, 2], [14, jour, 2], [16, crc, 4],
+     [20, data.length, 4], [24, data.length, 4], [28, n.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, offset, 4]]
+      .forEach(([o, v, s]) => s === 4 ? cen.setUint32(o, v, true) : cen.setUint16(o, v, true));
+    parts.push(new Uint8Array(loc.buffer), n, data); central.push(new Uint8Array(cen.buffer), n);
+    offset += 30 + n.length + data.length;
+  }
+  const tailleCentral = central.reduce((a, u) => a + u.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  const nb = Object.keys(fichiers).length;
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, nb, 2], [10, nb, 2], [12, tailleCentral, 4], [16, offset, 4], [20, 0, 2]]
+    .forEach(([o, v, s]) => s === 4 ? fin.setUint32(o, v, true) : fin.setUint16(o, v, true));
+  return new Blob([...parts, ...central, new Uint8Array(fin.buffer)],
+    { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+
+function telechargerWord() {
+  if (!state.phrases.length) { alert("Commence d'abord l'analyse d'un texte."); return; }
+  const blob = zip({ ...FICHIERS_FIXES, "word/styles.xml": STYLES, "word/document.xml": documentXml() });
+  const nom = (state.nom.trim() || "eleve").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `traduction_latine_${nom}_${state.date || "date"}.docx`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ===================== Démarrage ===================== */
+charger();
+afficherTout();
+</script>
+</body>
+</html>
