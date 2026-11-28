@@ -62,10 +62,20 @@
   button.sec { background: transparent; color: var(--accent); }
   button:disabled { opacity: .45; cursor: default; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-  .niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+  .niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
   .niveaux label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-weight: normal; cursor: pointer; }
   .niveaux input { width: auto; margin-top: 4px; }
   .niveaux label:has(input:checked) { border-color: var(--accent); background: var(--head); }
+  .consigne-zone { background: var(--head); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .consigne-zone h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .consigne-zone .consigne { margin: 0; }
+  .phrase-zone { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+  .pastille { display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: bold; border: 2px solid var(--border); }
+  .pastille.k-verbe, .pastille.k-inf { border-width: 2px; }
+  button.petit { padding: 4px 10px; font-size: .88rem; }
+  .palette .bord { border-color: var(--border); }
+  table.verbes { min-width: 560px; }
+  table.verbes select { min-width: 120px; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .tabs button { padding: 5px 11px; font-size: .9rem; }
   .tabs button[aria-pressed="false"] { background: transparent; color: var(--accent); }
@@ -158,7 +168,7 @@
 <body>
 <main>
   <h1>Aide à la traduction latine</h1>
-  <p class="sub">Verbe → cas des mots → sujet → COD → autres mots → vocabulaire → traduction.</p>
+  <p class="sub">Trois parcours : tracé (étape par étape), balisé (avec coloration automatique) ou hors piste (en autonomie).</p>
 
   <!-- 1. Identité, niveau, texte -->
   <section class="card" aria-labelledby="t-depart">
@@ -168,9 +178,10 @@
       <div><label for="classe">Classe</label><input id="classe" placeholder="ex. : 4e B"></div>
       <div><label for="date">Date</label><input id="date" type="date"></div>
     </div>
-    <div class="niveaux" role="radiogroup" aria-label="Niveau">
-      <label><input type="radio" name="niveau" value="1"> <span><strong>Niveau 1 – parcours tracé</strong><br>Tu colores toi-même les mots selon leur cas, étape par étape.</span></label>
-      <label><input type="radio" name="niveau" value="2"> <span><strong>Niveau 2 – parcours balisé</strong><br>L'icône 🎨 colore les mots automatiquement ; tu choisis parmi les hypothèses.</span></label>
+    <div class="niveaux" role="radiogroup" aria-label="Parcours">
+      <label><input type="radio" name="niveau" value="1"> <span><strong>Niveau 1 – parcours tracé</strong><br>Tu suis les étapes et tu colores toi-même les mots, cas par cas.</span></label>
+      <label><input type="radio" name="niveau" value="2"> <span><strong>Niveau 2 – parcours balisé</strong><br>L'icône 🎨 colore les mots ; tu vérifies et tu relies chaque cas à sa fonction.</span></label>
+      <label><input type="radio" name="niveau" value="3"> <span><strong>Niveau 3 – hors piste</strong><br>Pas d'étapes : tu colores seul toute la phrase, puis tu traduis.</span></label>
     </div>
     <div style="margin-top:12px">
       <label for="texte">Texte latin à traduire</label>
@@ -182,25 +193,27 @@
     </div>
   </section>
 
-  <!-- 2. Phrase -->
+  <!-- 2. Analyse -->
   <section class="card" id="analyse" hidden aria-labelledby="t-analyse">
     <h2 id="t-analyse">2. Analyse, phrase par phrase</h2>
     <div class="tabs" id="tabs" role="group" aria-label="Choisir la phrase"></div>
-    <p class="latin" id="phrase-latine"></p>
-    <div class="outils-mots" id="outils-auto">
-      <button id="btn-auto" class="auto" title="Colorer automatiquement les mots de cette phrase">🎨 Colorer automatiquement</button>
-      <label class="chk" style="margin:0"><input type="checkbox" id="clignoter"> Faire clignoter les hypothèses (au lieu de les empiler)</label>
-    </div>
-    <div class="mots" id="mots"></div>
-    <div class="legende" id="legende"></div>
-  </section>
-
-  <section class="card" id="panneau" hidden aria-live="polite">
     <div class="etapes" id="etapes" role="group" aria-label="Étapes de la méthode"></div>
-    <h2 id="etape-titre"></h2>
-    <p class="consigne" id="etape-consigne"></p>
+    <div class="consigne-zone" aria-live="polite">
+      <h3 id="etape-titre"></h3>
+      <p class="consigne" id="etape-consigne"></p>
+    </div>
+    <div class="phrase-zone">
+      <p class="latin" id="phrase-latine"></p>
+      <div class="outils-mots" id="outils-auto">
+        <button id="btn-auto" class="auto" title="Colorer automatiquement les mots de cette phrase">🎨 Colorer automatiquement</button>
+        <label class="chk" style="margin:0"><input type="checkbox" id="clignoter"> Faire clignoter les hypothèses (au lieu de les empiler)</label>
+      </div>
+      <div id="palette-zone"></div>
+      <div class="mots" id="mots"></div>
+      <div class="legende" id="legende"></div>
+    </div>
     <div id="etape-contenu"></div>
-    <div class="row"><button id="btn-indice" class="sec">💡 Afficher l'indice</button></div>
+    <div class="row" id="ligne-indice"><button id="btn-indice" class="sec">💡 Afficher l'indice</button></div>
     <div class="indice" id="indice" hidden></div>
     <div class="row" style="justify-content:space-between">
       <button id="prec" class="sec">← Étape précédente</button>
@@ -381,10 +394,15 @@ const Moteur = (() => {
     infA: { 1: "are", 2: "ere", 3: "ere", "3io": "ere", 4: "ire" },
     infP: { 1: "ari", 2: "eri", 3: "i", "3io": "i", 4: "iri" },
     imper: { 1: ["a", "ate"], 2: ["e", "ete"], 3: ["e", "ite"], "3io": ["e", "ite"], 4: ["i", "ite"] },
+    subj: { 1: ["em", "es", "et", "emus", "etis", "ent"], 2: ["eam", "eas", "eat", "eamus", "eatis", "eant"], 3: ["am", "as", "at", "amus", "atis", "ant"],
+            "3io": ["iam", "ias", "iat", "iamus", "iatis", "iant"], 4: ["iam", "ias", "iat", "iamus", "iatis", "iant"] },
+    subjP: { 1: ["er", "eris", "etur", "emur", "emini", "entur"], 2: ["ear", "earis", "eatur", "eamur", "eamini", "eantur"], 3: ["ar", "aris", "atur", "amur", "amini", "antur"],
+             "3io": ["iar", "iaris", "iatur", "iamur", "iamini", "iantur"], 4: ["iar", "iaris", "iatur", "iamur", "iamini", "iantur"] },
     part: { 1: ["ans", "antis"], 2: ["ens", "entis"], 3: ["ens", "entis"], "3io": ["iens", "ientis"], 4: ["iens", "ientis"] },
   };
   const PERS_A = ["m", "s", "t", "mus", "tis", "nt"], PERS_P = ["r", "ris", "tur", "mur", "mini", "ntur"];
   const PF = ["i", "isti", "it", "imus", "istis", "erunt"], PQP = ["eram", "eras", "erat", "eramus", "eratis", "erant"], FA = ["ero", "eris", "erit", "erimus", "eritis", "erint"];
+  const SPF = ["erim", "eris", "erit", "erimus", "eritis", "erint"], SPQP = ["issem", "isses", "isset", "issemus", "issetis", "issent"];
   const IMPER_IRR = { dico: "dic", duco: "duc", facio: "fac" };
 
   function paradigmeVerbe(entree) {
@@ -401,15 +419,20 @@ const Moteur = (() => {
       t["présent"] = six(T.pres[c]);
       t["imparfait"] = PERS_A.map((p) => [rad, T.voy[c] + p]);
       t["futur"] = six(T.fut[c]);
+      t["subjonctif présent"] = six(T.subj[c]);
+      t["subjonctif imparfait"] = PERS_A.map((p) => [rad, T.infA[c] + p]);
       if (pf && pf !== "-") {
         const r = pf.slice(0, -1);
         t["parfait"] = PF.map((f) => [r, f]); t["plus-que-parfait"] = PQP.map((f) => [r, f]); t["futur antérieur"] = FA.map((f) => [r, f]);
+        t["subjonctif parfait"] = SPF.map((f) => [r, f]); t["subjonctif plus-que-parfait"] = SPQP.map((f) => [r, f]);
         t["infinitif parfait"] = [[r, "isse"]];
       }
       if (sup && sup !== "-") {
         t["présent passif"] = six(T.presP[c]);
         t["imparfait passif"] = PERS_P.map((p) => [rad, T.voy[c] + p]);
         t["futur passif"] = six(T.futP[c]);
+        t["subjonctif présent passif"] = six(T.subjP[c]);
+        t["subjonctif imparfait passif"] = PERS_P.map((p) => [rad, T.infA[c] + p]);
         t["infinitif passif"] = [[rad, T.infP[c]]];
       }
       t["infinitif présent"] = [[rad, T.infA[c]]];
@@ -418,6 +441,8 @@ const Moteur = (() => {
       t["présent"] = six(T.presP[c]);
       t["imparfait"] = PERS_P.map((p) => [rad, T.voy[c] + p]);
       t["futur"] = six(T.futP[c]);
+      t["subjonctif présent"] = six(T.subjP[c]);
+      t["subjonctif imparfait"] = PERS_P.map((p) => [rad, T.infA[c] + p]);
       t["infinitif présent"] = [[rad, T.infP[c]]];
     }
     const ppp = dep ? (pf && pf.endsWith("us") ? pf.slice(0, -2) : null) : (sup && sup.endsWith("um") ? sup.slice(0, -2) : null);
@@ -433,6 +458,7 @@ const Moteur = (() => {
       if (!t["parfait"]) t["parfait"] = PF.map((f) => [pfs[0] + f, ""]);
       t["plus-que-parfait"] = PQP.map((f) => [pfs[0] + f, ""]); t["futur antérieur"] = FA.map((f) => [pfs[0] + f, ""]);
       t["infinitif parfait"] = [[pfs[0] + "isse", ""]];
+      t["subjonctif parfait"] = SPF.map((f) => [pfs[0] + f, ""]); t["subjonctif plus-que-parfait"] = SPQP.map((f) => [pfs[0] + f, ""]);
       if (pfs[1]) t["parfait (2)"] = PF.map((f) => [pfs[1] + f, ""]);
     }
     t["infinitif présent"] = [[prefixe + d.inf, ""]];
@@ -444,7 +470,8 @@ const Moteur = (() => {
       if (!p) return;
       const f = p[0] + p[1];
       if (temps.startsWith("infinitif")) ajouter(f, { k: "inf", txt: temps, lemme: v.lemme });
-      else ajouter(f, { k: "verbe", txt: `${temps.replace(" (2)", "")} ${PERS[k]}${v.dep ? " (déponent)" : ""}`, lemme: v.lemme });
+      else ajouter(f, { k: "verbe", txt: `${temps.replace(" (2)", "")} ${PERS[k]}${v.dep ? " (déponent)" : ""}`, lemme: v.lemme,
+                        temps: temps.replace(" (2)", ""), pers: k + 1, dep: !!v.dep });
     });
     if (v.partPres) indexerAdj(v.partPres, "participe présent, ", v.lemme);
     if (v.partPf) indexerAdj(v.partPf, "participe parfait, ", v.lemme);
@@ -559,17 +586,17 @@ morior,mori,mortuus;orior,oriri,ortus;mentior,mentiri,mentitus`;
 
   const IRR = {
     sum: ["sum, esse, fui", { "présent": "sum es est sumus estis sunt", "imparfait": "eram eras erat eramus eratis erant",
-      "futur": "ero eris erit erimus eritis erunt", pf: "fu", inf: "esse", imper: "es este" }],
+      "futur": "ero eris erit erimus eritis erunt", "subjonctif présent": "sim sis sit simus sitis sint", "subjonctif imparfait": "essem esses esset essemus essetis essent", pf: "fu", inf: "esse", imper: "es este" }],
     possum: ["possum, posse, potui", { "présent": "possum potes potest possumus potestis possunt", "imparfait": "poteram poteras poterat poteramus poteratis poterant",
-      "futur": "potero poteris poterit poterimus poteritis poterunt", pf: "potu", inf: "posse" }],
+      "futur": "potero poteris poterit poterimus poteritis poterunt", "subjonctif présent": "possim possis possit possimus possitis possint", "subjonctif imparfait": "possem posses posset possemus possetis possent", pf: "potu", inf: "posse" }],
     eo: ["eo, ire, ii (ivi), itum", { "présent": "eo is it imus itis eunt", "imparfait": "ibam ibas ibat ibamus ibatis ibant",
-      "futur": "ibo ibis ibit ibimus ibitis ibunt", "parfait": "ii isti iit iimus istis ierunt", pf: "i", pf2: "iv", inf: "ire", imper: "i ite" }],
+      "futur": "ibo ibis ibit ibimus ibitis ibunt", "subjonctif présent": "eam eas eat eamus eatis eant", "subjonctif imparfait": "irem ires iret iremus iretis irent", "parfait": "ii isti iit iimus istis ierunt", pf: "i", pf2: "iv", inf: "ire", imper: "i ite" }],
     fero: ["fero, ferre, tuli, latum", { "présent": "fero fers fert ferimus fertis ferunt", "imparfait": "ferebam ferebas ferebat ferebamus ferebatis ferebant",
-      "futur": "feram feres feret feremus feretis ferent", "présent passif": "feror ferris fertur ferimur ferimini feruntur", pf: "tul", inf: "ferre", imper: "fer ferte", sup: "latum" }],
+      "futur": "feram feres feret feremus feretis ferent", "subjonctif présent": "feram feras ferat feramus feratis ferant", "subjonctif imparfait": "ferrem ferres ferret ferremus ferretis ferrent", "présent passif": "feror ferris fertur ferimur ferimini feruntur", pf: "tul", inf: "ferre", imper: "fer ferte", sup: "latum" }],
     volo: ["volo, velle, volui", { "présent": "volo vis vult volumus vultis volunt", "imparfait": "volebam volebas volebat volebamus volebatis volebant",
-      "futur": "volam voles volet volemus voletis volent", pf: "volu", inf: "velle" }],
+      "futur": "volam voles volet volemus voletis volent", "subjonctif présent": "velim velis velit velimus velitis velint", "subjonctif imparfait": "vellem velles vellet vellemus velletis vellent", pf: "volu", inf: "velle" }],
     nolo: ["nolo, nolle, nolui", { "présent": "nolo – – nolumus – nolunt", "imparfait": "nolebam nolebas nolebat nolebamus nolebatis nolebant",
-      "futur": "nolam noles nolet nolemus noletis nolent", pf: "nolu", inf: "nolle", imper: "noli nolite" }],
+      "futur": "nolam noles nolet nolemus noletis nolent", "subjonctif présent": "nolim nolis nolit nolimus nolitis nolint", "subjonctif imparfait": "nollem nolles nollet nollemus nolletis nollent", pf: "nolu", inf: "nolle", imper: "noli nolite" }],
   };
   const COMPOSES = [
     ["sum", [["ad", "adfu"], ["ab", "afu"], ["de", "defu"], ["prae", "praefu"], ["inter", "interfu"]]],
@@ -711,45 +738,73 @@ const CASES = ["nom", "voc", "acc", "gen", "dat", "abl"];
 const NOM_LONG = { nom: "nominatif", voc: "vocatif", acc: "accusatif", gen: "génitif", dat: "datif", abl: "ablatif",
                    inv: "mot invariable", inf: "infinitif", verbe: "verbe conjugué" };
 const ABR = { nom: "N", voc: "Voc", acc: "Acc", gen: "G", dat: "D", abl: "Abl", inv: "inv.", inf: "inf.", verbe: "verbe" };
-const FONCTIONS = ["", "épithète", "complément du nom", "complément d'attribution (COI)", "complément circonstanciel", "attribut du sujet",
-                   "apostrophe", "préposition", "mot de liaison / adverbe", "autre"];
-const ABR_F = { sujet: "S", cod: "COD", "épithète": "épith.", "complément du nom": "CdN", "complément d'attribution (COI)": "COI",
-                "complément circonstanciel": "CC", "attribut du sujet": "attr.", "apostrophe": "apost.", "préposition": "prép.",
-                "mot de liaison / adverbe": "liais.", "autre": "…" };
+const AU = { nom: "au nominatif", voc: "au vocatif", acc: "à l'accusatif", dat: "au datif", abl: "à l'ablatif", gen: "au génitif" };
+const COULEUR = { nom: "rouge", voc: "jaune", acc: "bleu", dat: "vert", abl: "rose", gen: "orange" };
+const EPITHETE = "épithète (s'accorde avec un nom)";
+const FONCTIONS = {
+  nom: ["sujet", "attribut du sujet", EPITHETE, "apposition"],
+  voc: ["apostrophe (on interpelle quelqu'un)"],
+  acc: ["COD", "sujet d'une proposition infinitive", "complément d'une préposition", EPITHETE, "attribut du COD", "complément circonstanciel (durée, lieu)"],
+  dat: ["complément d'attribution (COI)", "complément d'intérêt (pour…)", "datif de possession", EPITHETE],
+  abl: ["complément circonstanciel de moyen", "complément circonstanciel de manière", "complément circonstanciel de lieu",
+        "complément circonstanciel de temps", "complément circonstanciel de cause", "complément d'une préposition", "complément d'agent", EPITHETE],
+  gen: ["complément du nom", EPITHETE, "complément de l'adjectif"],
+};
+const ABR_F = { "sujet": "S", "attribut du sujet": "attr.", [EPITHETE]: "épith.", "apposition": "appos.", "apostrophe (on interpelle quelqu'un)": "apost.",
+  "COD": "COD", "sujet d'une proposition infinitive": "S inf.", "complément d'une préposition": "prép.", "attribut du COD": "attr. COD",
+  "complément circonstanciel (durée, lieu)": "CC", "complément d'attribution (COI)": "COI", "complément d'intérêt (pour…)": "C. int.",
+  "datif de possession": "poss.", "complément circonstanciel de moyen": "CC moyen", "complément circonstanciel de manière": "CC manière",
+  "complément circonstanciel de lieu": "CC lieu", "complément circonstanciel de temps": "CC temps", "complément circonstanciel de cause": "CC cause",
+  "complément d'agent": "agent", "complément du nom": "CdN", "complément de l'adjectif": "C. adj." };
+const TM_TOUS = ["présent de l'indicatif", "imparfait de l'indicatif", "futur de l'indicatif", "parfait de l'indicatif", "plus-que-parfait de l'indicatif",
+  "futur antérieur de l'indicatif", "présent du subjonctif", "imparfait du subjonctif", "parfait du subjonctif", "plus-que-parfait du subjonctif",
+  "présent de l'impératif"];
+const VOIX = ["active", "passive"];
+const PERSONNES = ["P1 (je)", "P2 (tu)", "P3 (il, elle)", "P4 (nous)", "P5 (vous)", "P6 (ils, elles)"];
+const NIVEAUX = { 1: "1 – parcours tracé", 2: "2 – parcours balisé (coloration automatique)", 3: "3 – parcours hors piste" };
+
+const pastille = (k) => `<span class="pastille k-${k}">${NOM_LONG[k]}</span>`;
+const lienOutil = (o, t) => `<button class="sec petit" data-outil="${o}">📋 ${t}</button>`;
+const debutAuto = () => (state.niveau === 2
+  ? "<p><em>La coloration automatique ne fait que proposer : un même mot peut avoir plusieurs cas. Les mots marqués « ? » ne sont pas dans le lexique de la page : leur couleur est devinée d'après la terminaison.</em></p>" : "");
 
 const ETAPES = [
-  { id: "verbe", titre: "Le verbe conjugué",
-    consigne: "Clique sur le ou les verbes conjugués (ils sont encadrés en rouge), puis indique leur temps et leur personne.",
-    indice: () => "Un verbe conjugué porte une terminaison de personne : -o / -m, -s, -t, -mus, -tis, -nt (au parfait : -i, -isti, -it, -imus, -istis, -erunt). En latin, le verbe est souvent placé à la fin de la phrase. N'oublie pas le verbe être : est, sunt, erat, fuit…" },
-  { id: "cas", titre: "Les cas",
-    consigne: () => state.niveau === 2
-      ? "Clique sur 🎨 pour colorer les mots. Quand un mot a plusieurs couleurs possibles, clique sur la bonne. Tu peux corriger avec la palette."
-      : "Choisis une couleur dans la palette, puis clique sur les mots qui sont à ce cas. Les mots invariables restent en noir.",
-    indice: () => (state.niveau === 2
-      ? "La coloration automatique ne fait que proposer : un même mot peut avoir plusieurs cas (rosa : nominatif ou ablatif). Choisis grâce au sens et aux accords. Les mots marqués « ? » ne sont pas dans le lexique de la page : leur couleur est devinée d'après la terminaison. "
-      : "") + "Nominatif : -a, -us, -er, -um (neutre) ; pl. -ae, -i, -a, -es. Accusatif : -am, -um, -em ; pl. -as, -os, -es, -a. Génitif : -ae, -i, -is, -us, -ei ; pl. -arum, -orum, -um, -ium. Datif : -ae, -o, -i ; pl. -is, -ibus. Ablatif : -a, -o, -e, -u ; pl. -is, -ibus. Vocatif : on interpelle quelqu'un (ô…), souvent entre virgules." },
-  { id: "sujet", titre: "Le sujet",
-    consigne: "Clique sur le sujet (et les mots qui l'accompagnent). S'il n'y a pas de sujet écrit, coche la case.",
-    indice: () => "Le sujet d'un verbe conjugué est au nominatif (rouge) et s'accorde avec le verbe : verbe en -t → sujet singulier ; verbe en -nt → sujet pluriel. Dans une proposition infinitive (après dicit, putat, videt, scit…), le sujet de l'infinitif est à l'accusatif (bleu). S'il n'y a pas de sujet écrit, il est contenu dans la terminaison du verbe (il, elle, ils, nous…)." },
-  { id: "cod", titre: "Le COD",
-    consigne: "Clique sur le complément d'objet direct (COD). S'il n'y en a pas, coche la case.",
-    indice: () => "Le COD est à l'accusatif (bleu). Il répond à la question « sujet + verbe + qui ? / quoi ? ». Attention : un accusatif placé après une préposition (ad, in, per, ante, post…) n'est pas un COD. Avec le verbe être, il n'y a pas de COD : le mot au nominatif qui n'est pas sujet est attribut." },
-  { id: "autres", titre: "Les autres mots",
-    consigne: "Indique la fonction de chacun des mots restants.",
-    indice: () => "Génitif (orange) : souvent complément du nom (« de… »). Datif (vert) : complément d'attribution (« à…, pour… »). Ablatif (rose) : complément circonstanciel (moyen, manière, lieu, temps : « par, avec, dans… »). Un adjectif s'accorde en cas, genre et nombre avec le nom qu'il qualifie : il a la même couleur que lui ! Avec le verbe être, le nominatif qui n'est pas sujet est attribut." },
-  { id: "vocab", titre: "Le vocabulaire",
-    consigne: "Pour chaque mot, écris sa forme du dictionnaire et son sens. Le bouton 🔎 ouvre le Gaffiot à côté de ton travail.",
-    indice: () => "Le dictionnaire classe les noms au nominatif singulier (puellam → puella), les adjectifs au masculin singulier (bonam → bonus) et les verbes au présent P1 (amat → amo, videt → video). Si tu ne trouves pas un verbe, c'est peut-être un parfait au radical différent (vidit → video) : regarde les tableaux de conjugaison." },
-  { id: "trad", titre: "La traduction",
-    consigne: "Écris d'abord une traduction mot à mot, puis une traduction en bon français.",
-    indice: () => "Pour le mot à mot, suis l'ordre : sujet → verbe → COD → compléments. Ensuite, relis ta phrase française : elle doit être correcte et naturelle. Vérifie le temps du verbe (présent, imparfait, parfait → passé composé…)." },
+  { id: "verbe", num: "1", titre: "Le verbe conjugué",
+    consigne: () => "Trouve le ou les <strong>verbes conjugués</strong> de la phrase et clique dessus : ils s'encadrent en rouge. Pour chacun, choisis ensuite le temps et le mode, la voix et la personne.",
+    indice: () => "En latin, le verbe conjugué est le plus souvent placé <strong>à la fin de la phrase</strong> (ou de la proposition).<div class=\"row\">"
+      + lienOutil("conjugaisons", "Ouvrir les tableaux de conjugaison") + "</div>" },
+  { id: "nom", num: "2a", titre: "Le nominatif", cas: "nom",
+    indice: () => debutAuto() + "Nominatif (rouge) : sg. -a, -us, -er, -um (neutre), -x, -s… ; pl. -ae, -i, -a, -es, -us. Le sujet s'accorde avec le verbe : verbe en -t → sujet au singulier ; en -nt → au pluriel. Avec le verbe être (est, sunt…), le second nominatif est attribut. Vocatif (jaune) : on interpelle quelqu'un (ô…), souvent entre virgules." },
+  { id: "acc", num: "2b", titre: "L'accusatif", cas: "acc",
+    indice: () => debutAuto() + "Accusatif (bleu) : sg. -am, -um, -em, -us (neutre) ; pl. -as, -os, -es, -a (neutre). C'est le plus souvent le COD (« sujet + verbe + qui ? quoi ? »). Après ad, in, per, ante, post, trans… c'est le complément de la préposition. Après dicit, putat, scit, videt…, un accusatif peut être le sujet d'une proposition infinitive." },
+  { id: "dat", num: "2c", titre: "Le datif", cas: "dat",
+    indice: () => debutAuto() + "Datif (vert) : sg. -ae, -o, -i, -ui, -ei ; pl. -is, -ibus, -ebus. Il se traduit souvent par « à… » ou « pour… » (complément d'attribution). Avec le verbe être : Mihi est liber, « j'ai un livre » (datif de possession)." },
+  { id: "abl", num: "2d", titre: "L'ablatif", cas: "abl",
+    indice: () => debutAuto() + "Ablatif (rose) : sg. -a, -o, -e, -i, -u ; pl. -is, -ibus, -ebus. Sans préposition : moyen (« avec, grâce à »), manière, temps (« à, pendant »), cause. Après a/ab, e/ex, cum, de, sine, pro, in (lieu où l'on est)… : complément de la préposition. Avec un verbe passif, a/ab + ablatif = complément d'agent." },
+  { id: "gen", num: "2e", titre: "Le génitif", cas: "gen",
+    indice: () => debutAuto() + "Génitif (orange) : sg. -ae, -i, -is, -us, -ei ; pl. -arum, -orum, -um, -ium, -uum, -erum. Il complète en général un nom et se traduit par « de… » : domus patris, « la maison du père »." },
+  { id: "vocab", num: "3", titre: "Le vocabulaire",
+    consigne: () => "Pour chaque mot, écris sa forme du dictionnaire et son sens. Le bouton 🔎 ouvre le Gaffiot à côté de ton travail.",
+    indice: () => "Le dictionnaire classe les noms au nominatif singulier (puellam → puella), les adjectifs au masculin singulier (bonam → bonus) et les verbes au présent P1 (amat → amo, videt → video). Si tu ne trouves pas un verbe, c'est peut-être un parfait au radical différent (vidit → video)." },
+  { id: "trad", num: "4", titre: "La traduction",
+    consigne: () => "Écris d'abord une traduction mot à mot, puis une traduction en bon français.",
+    indice: () => "Pour le mot à mot, suis l'ordre : sujet → verbe → COD → compléments. Relis ensuite ta phrase française : elle doit être correcte et naturelle. Vérifie le temps du verbe (présent, imparfait, parfait → passé composé…)." },
 ];
-const titreEtape = (i) => `Étape ${i + 1} – ${ETAPES[i].titre}`;
-const CLE = "aideTraductionLatine.v2";
+ETAPES.filter((e) => e.cas).forEach((e) => {
+  e.consigne = () => {
+    const k = e.cas;
+    const base = state.niveau === 2
+      ? `Clique sur 🎨 si ce n'est pas encore fait. Vérifie les mots colorés en ${pastille(k)} : clique sur un mot pour l'ajouter ou le retirer, et tranche les mots à plusieurs couleurs. Puis indique la <strong>fonction</strong> de chaque mot ${AU[k]}.`
+      : `Clique sur les mots ${AU[k]} : ils se colorent en ${COULEUR[k]} ${pastille(k)}. Puis indique la <strong>fonction</strong> de chacun.`;
+    return base + (k === "nom" ? " S'il y a un mot qui interpelle quelqu'un, coche la case « vocatif » avant de cliquer dessus." : "");
+  };
+});
+const nomEtape = (i = state.etape) => (state.niveau === 3 ? "Hors piste" : `${ETAPES[i].num}. ${ETAPES[i].titre}`);
+const CLE = "aideTraductionLatine.v3";
 
 /* ===================== État ===================== */
 let state = nouvelEtat();
-const ui = { palette: null, ouvert: null, tic: 0 };
+const ui = { palette: null, ouvert: null, tic: 0, modeVoc: false, modeInf: false };
 function nouvelEtat() {
   return { nom: "", classe: "", date: new Date().toISOString().slice(0, 10), texte: "", niveau: 1, clignoter: false,
            phrases: [], cur: 0, etape: 0, aides: [] };
@@ -766,10 +821,10 @@ function nouvellePhrase(texte) {
     dernier = m.index + m[0].length;
   }
   if (ponct.length) ponct[ponct.length - 1].apres = texte.slice(dernier).trim();
-  return { texte, mots, ponct, marque: {}, fonction: {}, analyse: {}, sujetInclus: false, pronom: "", sansCOD: false,
+  return { texte, mots, ponct, marque: {}, fonction: {}, analyse: {}, optionsTM: {}, sujetInclus: false, pronom: "",
            dico: {}, sens: {}, motamot: "", trad: "", auto: null, choix: {} };
 }
-function sauver() { try { localStorage.setItem(CLE, JSON.stringify(state)); } catch (e) {} }
+function sauver() { if (state.phrases[state.cur]) state.phrases[state.cur].niveau = state.niveau; try { localStorage.setItem(CLE, JSON.stringify(state)); } catch (e) {} }
 function charger() {
   try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && Array.isArray(s.phrases)) state = Object.assign(nouvelEtat(), s); } catch (e) {}
 }
@@ -777,16 +832,34 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ph = () => state.phrases[state.cur];
 const etape = () => ETAPES[state.etape];
-const val = (x) => (typeof x === "function" ? x() : x);
 function decouper(texte) {
   return (texte.match(/[^.!?;]+[.!?;]*/g) || []).map((s) => s.trim()).filter((s) => /[A-Za-zÀ-ÿ]/.test(s));
 }
 const enAttente = (p, i) => p.auto && p.auto[i] && p.auto[i].keys.length > 1 && !p.marque[i];
+const melanger = (t) => { const a = t.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function tmLabel(temps) {
+  const t = temps.replace(" passif", "");
+  if (t === "impératif") return "présent de l'impératif";
+  if (t.startsWith("subjonctif ")) return t.slice(11) + " du subjonctif";
+  return t + " de l'indicatif";
+}
+/* Liste « temps et mode » : 4 propositions au hasard, dont celle(s) du texte */
+function optionsTemps(mot) {
+  const vrais = [...new Set(Moteur.analyserMot(mot).hyps.filter((h) => h.k === "verbe" && h.temps).map((h) => tmLabel(h.temps)))].slice(0, 4);
+  if (!vrais.length) return TM_TOUS.slice();
+  return melanger([...vrais, ...melanger(TM_TOUS.filter((t) => !vrais.includes(t))).slice(0, 4 - vrais.length)]);
+}
+function marquer(p, i, k) {
+  if (p.marque[i] === k) { delete p.marque[i]; delete p.fonction[i]; delete p.choix[i]; return; }
+  p.marque[i] = k; delete p.fonction[i];
+  if (k === "voc") p.fonction[i] = FONCTIONS.voc[0];
+  if (k === "verbe" && !p.optionsTM[i]) p.optionsTM[i] = optionsTemps(p.mots[i]);
+}
 
 /* ===================== Aides ===================== */
 function noterAide(type, detail) {
   if (!state.phrases.length) return;
-  const et = ETAPES[state.etape].titre;
+  const et = nomEtape();
   if (state.aides.some((a) => a.phrase === state.cur + 1 && a.etape === et && a.type === type && a.detail === detail)) return;
   state.aides.push({ heure: new Date().toTimeString().slice(0, 5), phrase: state.cur + 1, etape: et, type, detail });
   sauver(); afficherAides();
@@ -804,31 +877,40 @@ function afficherTout() {
   document.querySelectorAll('input[name="niveau"]').forEach((r) => (r.checked = +r.value === state.niveau));
   $("clignoter").checked = state.clignoter;
   const actif = state.phrases.length > 0;
-  ["analyse", "panneau", "bilan"].forEach((id) => ($(id).hidden = !actif));
+  ["analyse", "bilan"].forEach((id) => ($(id).hidden = !actif));
   if (!actif) return;
   $("tabs").innerHTML = state.phrases.map((p, i) => `<button data-i="${i}" aria-pressed="${i === state.cur}">Phrase ${i + 1}</button>`).join("");
   $("phrase-latine").textContent = ph().texte;
   $("outils-auto").hidden = state.niveau !== 2;
-  afficherLegende(); afficherMots(); afficherEtape(); afficherAides();
+  afficherLegende(); afficherPalette(); afficherMots(); afficherEtape(); afficherAides();
 }
 function afficherLegende() {
   $("legende").innerHTML = CASES.map((c) => `<span><i class="k-${c}"></i>${NOM_LONG[c]}</span>`).join("")
     + '<span><i class="k-verbe"></i>verbe conjugué</span><span><i class="k-inf"></i>infinitif</span><span>mot invariable : noir</span>';
 }
+function afficherPalette() {
+  const z = $("palette-zone");
+  if (state.niveau !== 3) { z.innerHTML = ""; return; }
+  const b = (k, txt, cls = "k-" + k) => `<button class="${cls}" data-palette="${k}" aria-pressed="${ui.palette === k}">${txt}</button>`;
+  z.innerHTML = `<div class="palette" role="group" aria-label="Palette de couleurs">${CASES.map((k) => b(k, NOM_LONG[k])).join("")}
+    ${b("verbe", "verbe conjugué")}${b("inf", "infinitif")}${b("inv", "invariable (noir)", "k-inv bord")}${b("effacer", "✕ effacer", "effacer")}</div>
+    <p class="vide" style="margin:2px 0 8px">${ui.palette ? `Couleur choisie : <strong>${ui.palette === "effacer" ? "effacer" : NOM_LONG[ui.palette]}</strong>. Clique maintenant sur les mots.` : "Choisis une couleur, puis clique sur les mots."}</p>`;
+}
 function etiquette(p, i, k) {
-  const f = p.fonction[i] ? ABR_F[p.fonction[i]] || "" : "";
+  const f = p.fonction[i] && state.niveau !== 3 ? ABR_F[p.fonction[i]] || "" : "";
   const inc = p.auto && p.auto[i] && p.auto[i].inconnu && !p.choix[i] && p.marque[i] && state.niveau === 2 ? "?" : "";
   return [k ? ABR[k] : "", f, inc].filter(Boolean).join(" · ");
 }
 function infobulle(p, i, k) {
   const a = p.auto && p.auto[i];
-  if (!a || !a.details[k]) return "";
+  if (!a || !a.details[k] || state.niveau !== 2) return "";
   return a.details[k].join("\n") + (a.prep ? `\n(après la préposition « ${a.prep} »)` : "") + (a.encl ? `\n(+ -${a.encl} collé au mot)` : "");
 }
+const motsCliquables = () => state.niveau === 3 || etape().id === "verbe" || !!etape().cas;
 function afficherMots() {
-  const p = ph(), actif = ["verbe", "cas", "sujet", "cod"].includes(etape().id);
+  const p = ph(), actif = motsCliquables();
   $("mots").innerHTML = p.mots.map((m, i) => {
-    if (enAttente(p, i)) {
+    if (enAttente(p, i) && state.niveau === 2) {
       const keys = p.auto[i].keys;
       if (state.clignoter && ui.ouvert !== i) {
         const k = keys[ui.tic % keys.length];
@@ -844,88 +926,80 @@ function afficherMots() {
   }).join("");
 }
 setInterval(() => {
-  if (!state.clignoter || !state.phrases.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!state.clignoter || state.niveau !== 2 || !state.phrases.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   ui.tic++;
   document.querySelectorAll("#mots .alterne").forEach((b) => {
-    const p = ph(), keys = p.auto[b.dataset.i].keys, k = keys[ui.tic % keys.length];
+    const keys = ph().auto[b.dataset.i].keys, k = keys[ui.tic % keys.length];
     keys.forEach((x) => b.classList.remove("k-" + x)); b.classList.add("k-" + k);
   });
 }, 900);
 
-const motsAvec = (champ, v) => { const p = ph(); return p.mots.map((m, i) => [m, i]).filter(([, i]) => p[champ][i] === v); };
-const casDe = (p, i) => (p.marque[i] && CASES.includes(p.marque[i]) ? ` (${NOM_LONG[p.marque[i]]})` : "");
+const liste = (champ, i, opts, v, label) => `<select data-verbe="${champ}" data-i="${i}" aria-label="${esc(label)}"><option value="">— choisis —</option>
+  ${opts.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+const vide = (t) => `<p class="vide">${t}</p>`;
+const traductionHtml = (p) => `<label for="motamot">Traduction mot à mot</label>
+  <textarea id="motamot" data-champ="motamot">${esc(p.motamot)}</textarea><div style="height:10px"></div>
+  <label for="trad">Traduction en bon français</label><textarea id="trad" data-champ="trad">${esc(p.trad)}</textarea>`;
 
 function afficherEtape() {
-  const e = etape(), p = ph();
-  $("etapes").innerHTML = ETAPES.map((x, i) => `<button data-e="${i}" aria-current="${i === state.etape ? "step" : "false"}">${i + 1}. ${x.titre}</button>`).join("");
-  $("etape-titre").textContent = titreEtape(state.etape);
-  $("etape-consigne").textContent = val(e.consigne);
-  $("indice").hidden = true; $("indice").textContent = e.indice();
+  const p = ph(), c = $("etape-contenu"), n3 = state.niveau === 3;
+  $("etapes").hidden = n3; $("ligne-indice").hidden = n3; $("indice").hidden = true; $("prec").hidden = n3;
+  const dernier = n3 || state.etape === ETAPES.length - 1;
+  $("suiv").textContent = dernier ? (state.cur < state.phrases.length - 1 ? "Phrase suivante →" : "Terminé ✓") : "Étape suivante →";
+  if (n3) {
+    $("etape-titre").textContent = "Parcours hors piste";
+    $("etape-consigne").innerHTML = "Colore toi-même chaque mot de la phrase : choisis une couleur dans la palette, puis clique sur les mots (verbe conjugué : cadre rouge ; mots invariables : noir). Tu peux utiliser le Gaffiot et les tableaux (boutons en bas à droite). Écris ensuite ta traduction.";
+    c.innerHTML = traductionHtml(p);
+    return;
+  }
+  const e = etape();
+  $("etapes").innerHTML = ETAPES.map((x, i) => `<button data-e="${i}" aria-current="${i === state.etape ? "step" : "false"}">${x.num}. ${x.titre}</button>`).join("");
+  $("etape-titre").textContent = `Étape ${e.num} – ${e.titre}`;
+  $("etape-consigne").innerHTML = e.consigne();
+  $("indice").innerHTML = e.indice();
   $("prec").disabled = state.etape === 0;
-  $("suiv").textContent = state.etape === ETAPES.length - 1
-    ? (state.cur < state.phrases.length - 1 ? "Phrase suivante →" : "Terminé ✓") : "Étape suivante →";
-  const c = $("etape-contenu"), vide = (t) => `<p class="vide">${t}</p>`;
 
   if (e.id === "verbe") {
-    const l = motsAvec("marque", "verbe");
-    c.innerHTML = l.length ? `<div class="liste">${l.map(([m, i]) =>
-      `<div class="ligne"><strong>${esc(m)}</strong><input data-champ="analyse" data-i="${i}" value="${esc(p.analyse[i])}"
-        placeholder="temps et personne (ex. : présent, P3)" aria-label="Temps et personne de ${esc(m)}"></div>`).join("")}</div>`
-      : vide("Aucun verbe choisi : clique sur un mot de la phrase.");
-  } else if (e.id === "cas") {
-    const enCours = p.mots.filter((m, i) => enAttente(p, i)).length;
-    c.innerHTML = `<div class="palette" role="group" aria-label="Palette des cas">${CASES.map((k) =>
-      `<button class="k-${k}" data-palette="${k}" aria-pressed="${ui.palette === k}">${NOM_LONG[k]}</button>`).join("")}
-      <button class="k-inf" data-palette="inf" aria-pressed="${ui.palette === "inf"}">infinitif</button>
-      <button class="k-inv" data-palette="inv" aria-pressed="${ui.palette === "inv"}" style="border-color:var(--border)">invariable (noir)</button>
-      <button class="effacer" data-palette="effacer" aria-pressed="${ui.palette === "effacer"}">✕ effacer</button></div>`
-      + (ui.palette ? `<p class="vide">Couleur choisie : <strong>${ui.palette === "effacer" ? "effacer" : NOM_LONG[ui.palette]}</strong>. Clique maintenant sur les mots.</p>`
-        : `<p class="vide">Choisis d'abord une couleur.</p>`)
+    const l = p.mots.map((m, i) => [m, i]).filter(([, i]) => p.marque[i] === "verbe");
+    l.forEach(([m, i]) => { if (!p.optionsTM[i]) p.optionsTM[i] = optionsTemps(m); });
+    c.innerHTML = (l.length ? `<div class="table-wrap"><table class="verbes"><thead><tr><th>Verbe</th><th>Temps et mode</th><th>Voix</th><th>Personne</th></tr></thead><tbody>
+      ${l.map(([m, i]) => { const a = p.analyse[i] || {}; return `<tr><td><strong>${esc(m)}</strong></td>
+        <td>${liste("tm", i, p.optionsTM[i], a.tm, "Temps et mode de " + m)}</td><td>${liste("voix", i, VOIX, a.voix, "Voix de " + m)}</td>
+        <td>${liste("pers", i, PERSONNES, a.pers, "Personne de " + m)}</td></tr>`; }).join("")}</tbody></table></div>`
+      : vide("Aucun verbe choisi : clique sur un mot de la phrase."))
+      + `<label class="chk"><input type="checkbox" data-mode="modeInf" ${ui.modeInf ? "checked" : ""}> Je marque un <strong>infinitif</strong> (cadre rouge en pointillés) au lieu d'un verbe conjugué</label>`;
+  } else if (e.cas) {
+    const k = e.cas, cas = k === "nom" ? ["nom", "voc"] : [k];
+    const l = p.mots.map((m, i) => [m, i]).filter(([, i]) => cas.includes(p.marque[i]));
+    const enCours = state.niveau === 2 ? p.mots.filter((m, i) => enAttente(p, i)).length : 0;
+    c.innerHTML = (k === "nom" ? `<label class="chk"><input type="checkbox" data-mode="modeVoc" ${ui.modeVoc ? "checked" : ""}> Je marque un <strong>vocatif</strong> ${pastille("voc")} (on interpelle quelqu'un)</label>` : "")
       + (state.niveau === 2 && !p.auto ? `<p>Astuce : clique sur <strong>🎨 Colorer automatiquement</strong> au-dessus des mots.</p>` : "")
-      + (enCours ? `<p><strong>${enCours} mot(s)</strong> ont plusieurs hypothèses : clique sur la bonne couleur.</p>` : "");
-  } else if (e.id === "sujet") {
-    const l = motsAvec("fonction", "sujet");
-    c.innerHTML = (l.length ? `<p>Sujet choisi : <strong>${l.map(([m, i]) => esc(m) + esc(casDe(p, i))).join(" ")}</strong></p>` : vide("Aucun mot choisi."))
-      + `<label class="chk"><input type="checkbox" data-champ="sujetInclus" ${p.sujetInclus ? "checked" : ""}> Le sujet n'est pas écrit : il est contenu dans la terminaison du verbe.</label>`
-      + (p.sujetInclus ? `<div class="liste"><div class="ligne"><label for="pronom">Pronom sujet</label><input id="pronom" data-champ="pronom" value="${esc(p.pronom)}" placeholder="il, elle, nous…"></div></div>` : "");
-  } else if (e.id === "cod") {
-    const l = motsAvec("fonction", "cod");
-    c.innerHTML = (l.length ? `<p>COD choisi : <strong>${l.map(([m, i]) => esc(m) + esc(casDe(p, i))).join(" ")}</strong></p>` : vide("Aucun mot choisi."))
-      + `<label class="chk"><input type="checkbox" data-champ="sansCOD" ${p.sansCOD ? "checked" : ""}> Il n'y a pas de COD dans cette phrase.</label>`;
-  } else if (e.id === "autres") {
-    const l = p.mots.map((m, i) => [m, i]).filter(([, i]) => p.marque[i] !== "verbe" && !["sujet", "cod"].includes(p.fonction[i]));
-    c.innerHTML = l.length ? `<div class="liste">${l.map(([m, i]) =>
-      `<div class="ligne"><strong>${esc(m)}${esc(casDe(p, i))}</strong><select data-champ="fonction" data-i="${i}" aria-label="Fonction de ${esc(m)}">
-        ${FONCTIONS.map((n) => `<option value="${esc(n)}" ${p.fonction[i] === n ? "selected" : ""}>${n ? esc(n) : "— choisis —"}</option>`).join("")}
-      </select></div>`).join("")}</div>` : vide("Tous les mots ont déjà une fonction.");
+      + (enCours ? `<p><strong>${enCours} mot(s)</strong> ont encore plusieurs couleurs possibles : clique sur la bonne.</p>` : "")
+      + (l.length ? `<div class="liste">${l.map(([m, i]) => `<div class="ligne"><span class="pastille k-${p.marque[i]}">${esc(m)}</span>
+          <select data-champ="fonction" data-i="${i}" aria-label="Fonction de ${esc(m)}"><option value="">— fonction ? —</option>
+          ${FONCTIONS[p.marque[i]].map((f) => `<option ${p.fonction[i] === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></div>`).join("")}</div>`
+        : vide(`Aucun mot ${AU[k]} pour l'instant. S'il n'y en a pas dans la phrase, passe à l'étape suivante.`))
+      + (k === "nom" ? `<label class="chk"><input type="checkbox" data-champ="sujetInclus" ${p.sujetInclus ? "checked" : ""}> Le sujet n'est pas écrit : il est contenu dans la terminaison du verbe.</label>`
+        + (p.sujetInclus ? `<div class="liste"><div class="ligne"><label for="pronom">Pronom sujet</label><input id="pronom" data-champ="pronom" value="${esc(p.pronom)}" placeholder="il, elle, nous…"></div></div>` : "") : "");
   } else if (e.id === "vocab") {
     c.innerHTML = `<div class="table-wrap"><table class="vocab"><thead><tr><th>Mot</th><th>Forme du dictionnaire</th><th>Gaffiot</th><th>Sens</th></tr></thead><tbody>
-      ${p.mots.map((m, i) => `<tr><td>${esc(m)}</td>
+      ${p.mots.map((m, i) => `<tr><td><span class="pastille ${p.marque[i] ? "k-" + p.marque[i] : ""}">${esc(m)}</span></td>
         <td><input data-champ="dico" data-i="${i}" value="${esc(p.dico[i])}" placeholder="ex. : puella" aria-label="Forme du dictionnaire de ${esc(m)}"></td>
         <td><button class="sec" data-gaffiot="${i}" title="Chercher dans le Gaffiot">🔎</button></td>
         <td><input data-champ="sens" data-i="${i}" value="${esc(p.sens[i])}" aria-label="Sens de ${esc(m)}"></td></tr>`).join("")}
-      </tbody></table></div>
-      <p class="vide">🔎 cherche la forme du dictionnaire si tu l'as écrite, sinon le mot tel qu'il est dans le texte.</p>`;
-  } else if (e.id === "trad") {
-    c.innerHTML = `<label for="motamot">Traduction mot à mot</label>
-      <textarea id="motamot" data-champ="motamot">${esc(p.motamot)}</textarea>
-      <div style="height:10px"></div>
-      <label for="trad">Traduction en bon français</label>
-      <textarea id="trad" data-champ="trad">${esc(p.trad)}</textarea>`;
-  }
+      </tbody></table></div><p class="vide">🔎 cherche la forme du dictionnaire si tu l'as écrite, sinon le mot tel qu'il est dans le texte.</p>`;
+  } else if (e.id === "trad") c.innerHTML = traductionHtml(p);
 }
-const rafraichir = () => { sauver(); afficherMots(); afficherEtape(); };
+const rafraichir = () => { sauver(); afficherPalette(); afficherMots(); afficherEtape(); };
 
 /* ===================== Événements ===================== */
 ["nom", "classe", "date"].forEach((id) => $(id).addEventListener("input", (ev) => { state[id] = ev.target.value; sauver(); }));
 $("texte").addEventListener("input", (ev) => { state.texte = ev.target.value; sauver(); });
 document.querySelectorAll('input[name="niveau"]').forEach((r) => r.addEventListener("change", () => {
   const n = +r.value; if (n === state.niveau) return;
-  state.niveau = n;
-  if (state.phrases.length) {
-    state.aides.push({ heure: new Date().toTimeString().slice(0, 5), phrase: state.cur + 1, etape: etape().titre, type: "Changement de niveau",
-                       detail: n === 2 ? "passage au niveau 2 (parcours balisé)" : "retour au niveau 1 (parcours tracé)" });
-  }
+  const avant = state.niveau; state.niveau = n; ui.palette = null;
+  if (state.phrases.length) state.aides.push({ heure: new Date().toTimeString().slice(0, 5), phrase: state.cur + 1, etape: nomEtape(),
+    type: "Changement de parcours", detail: `niveau ${avant} → niveau ${NIVEAUX[n]}` });
   sauver(); afficherTout();
 }));
 $("clignoter").addEventListener("change", (ev) => { state.clignoter = ev.target.checked; ui.ouvert = null; sauver(); afficherMots(); });
@@ -947,68 +1021,65 @@ $("tabs").addEventListener("click", (ev) => {
   state.cur = +b.dataset.i; state.etape = 0; ui.ouvert = null; sauver(); afficherTout();
 });
 $("btn-auto").addEventListener("click", () => {
-  const p = ph();
-  const res = Moteur.analyserPhrase(p.mots, p.ponct);
+  const p = ph(), res = Moteur.analyserPhrase(p.mots, p.ponct);
   p.auto = {};
   res.forEach((r, i) => {
     p.auto[i] = r;
-    if (!p.marque[i] && r.keys.length === 1) p.marque[i] = r.keys[0];
+    if (!p.marque[i] && r.keys.length === 1) marquer(p, i, r.keys[0]);
   });
   noterAide("Coloration automatique", `${res.filter((r) => r.keys.length > 1).length} mot(s) à plusieurs hypothèses, ${res.filter((r) => r.inconnu).length} mot(s) hors lexique`);
   rafraichir();
 });
+$("palette-zone").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-palette]"); if (!b) return;
+  ui.palette = ui.palette === b.dataset.palette ? null : b.dataset.palette; afficherPalette();
+});
 $("mots").addEventListener("click", (ev) => {
   const b = ev.target.closest("button.mot"); if (!b) return;
-  const p = ph(), i = b.dataset.i, e = etape().id;
+  const p = ph(), i = b.dataset.i;
   if (b.dataset.choix) {
-    p.marque[i] = b.dataset.choix; p.choix[i] = b.dataset.choix; ui.ouvert = null;
-    if (b.dataset.choix === "verbe") delete p.fonction[i];
+    delete p.marque[i]; marquer(p, i, b.dataset.choix); p.choix[i] = b.dataset.choix; ui.ouvert = null;
     return rafraichir();
   }
   if (b.dataset.ouvrir) { ui.ouvert = +i; return afficherMots(); }
-  if (e === "verbe") {
-    if (p.marque[i] === "verbe") delete p.marque[i]; else { p.marque[i] = "verbe"; delete p.fonction[i]; }
-  } else if (e === "cas") {
-    if (!ui.palette) { $("etape-contenu").querySelector(".palette").animate?.([{ transform: "scale(1.03)" }, { transform: "none" }], 250); return; }
-    if (ui.palette === "effacer" || p.marque[i] === ui.palette) { delete p.marque[i]; delete p.choix[i]; }
-    else p.marque[i] = ui.palette;
-  } else if (e === "sujet" || e === "cod") {
-    if (p.fonction[i] === e) delete p.fonction[i]; else p.fonction[i] = e;
-    if (e === "cod" && p.fonction[i]) p.sansCOD = false;
-  } else return;
+  if (state.niveau === 3) {
+    if (!ui.palette) { $("palette-zone").animate?.([{ transform: "scale(1.02)" }, { transform: "none" }], 250); return; }
+    if (ui.palette === "effacer") { delete p.marque[i]; delete p.fonction[i]; delete p.choix[i]; } else marquer(p, i, ui.palette);
+  } else {
+    const e = etape();
+    if (e.id === "verbe") marquer(p, i, ui.modeInf ? "inf" : "verbe");
+    else if (e.cas) marquer(p, i, e.id === "nom" && ui.modeVoc ? "voc" : e.cas);
+    else return;
+  }
   rafraichir();
 });
 $("etapes").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-e]"); if (!b) return;
-  state.etape = +b.dataset.e; rafraichir();
+  state.etape = +b.dataset.e; ui.modeVoc = ui.modeInf = false; rafraichir();
 });
-$("prec").addEventListener("click", () => { if (state.etape > 0) { state.etape--; rafraichir(); } });
+$("prec").addEventListener("click", () => { if (state.etape > 0) { state.etape--; ui.modeVoc = ui.modeInf = false; rafraichir(); } });
 $("suiv").addEventListener("click", () => {
-  if (state.etape < ETAPES.length - 1) state.etape++;
+  ui.modeVoc = ui.modeInf = false; ui.ouvert = null;
+  if (state.niveau !== 3 && state.etape < ETAPES.length - 1) state.etape++;
   else if (state.cur < state.phrases.length - 1) { state.cur++; state.etape = 0; }
   else { $("bilan").scrollIntoView({ behavior: "smooth" }); return; }
-  ui.ouvert = null; sauver(); afficherTout(); $("analyse").scrollIntoView({ behavior: "smooth" });
+  sauver(); afficherTout(); $("analyse").scrollIntoView({ behavior: "smooth" });
 });
 $("btn-indice").addEventListener("click", () => {
   const ind = $("indice"); ind.hidden = !ind.hidden;
   if (!ind.hidden) noterAide("Indice", "");
 });
 $("etape-contenu").addEventListener("input", (ev) => {
-  const t = ev.target, champ = t.dataset.champ; if (!champ) return;
-  const p = ph();
-  if (t.type === "checkbox") {
-    p[champ] = t.checked;
-    if (champ === "sansCOD" && t.checked) Object.keys(p.fonction).forEach((k) => { if (p.fonction[k] === "cod") delete p.fonction[k]; });
-    if (champ === "sujetInclus" && t.checked) Object.keys(p.fonction).forEach((k) => { if (p.fonction[k] === "sujet") delete p.fonction[k]; });
-    return rafraichir();
-  }
+  const t = ev.target, p = ph();
+  if (t.dataset.mode) { ui[t.dataset.mode] = t.checked; return; }
+  if (t.dataset.verbe) { (p.analyse[t.dataset.i] = p.analyse[t.dataset.i] || {})[t.dataset.verbe] = t.value; return sauver(); }
+  const champ = t.dataset.champ; if (!champ) return;
+  if (t.type === "checkbox") { p[champ] = t.checked; return rafraichir(); }
   if (t.dataset.i !== undefined) { if (t.value) p[champ][t.dataset.i] = t.value; else delete p[champ][t.dataset.i]; } else p[champ] = t.value;
   sauver();
   if (champ === "fonction") afficherMots();
 });
 $("etape-contenu").addEventListener("click", (ev) => {
-  const pal = ev.target.closest("button[data-palette]");
-  if (pal) { ui.palette = ui.palette === pal.dataset.palette ? null : pal.dataset.palette; return afficherEtape(); }
   const b = ev.target.closest("button[data-gaffiot]"); if (!b) return;
   const p = ph(), i = b.dataset.gaffiot;
   ouvrirGaffiot(((p.dico[i] || "").trim() || p.mots[i]).toLowerCase(), p.mots[i]);
@@ -1035,7 +1106,7 @@ function ouvrirOutil(o) {
   noterAide(NOM_OUTIL[o], o === "conjugaisons" ? $("choix-temps").value : "");
 }
 function fermerOutil() { $("tiroir").classList.remove("ouvert"); $("tiroir").setAttribute("aria-hidden", "true"); }
-document.querySelectorAll("[data-outil]").forEach((b) => b.addEventListener("click", () => ouvrirOutil(b.dataset.outil)));
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-outil]"); if (b) ouvrirOutil(b.dataset.outil); });
 document.querySelectorAll("[data-fermer]").forEach((b) => b.addEventListener("click", () => ($("fen-" + b.dataset.fermer).hidden = true)));
 $("fermer-tiroir").addEventListener("click", fermerOutil);
 document.addEventListener("keydown", (e) => {
@@ -1111,6 +1182,7 @@ function construireDeclinaisons() {
        ${tableGenres(perso, "ego (je) / nos (nous)")}${tableGenres(perso2, "tu (tu) / vos (vous)")}</div>`;
 }
 const TEMPS_CONJ = ["présent", "imparfait", "futur", "parfait", "plus-que-parfait", "futur antérieur", "présent passif", "imparfait passif", "futur passif",
+                    "subjonctif présent", "subjonctif imparfait", "subjonctif parfait", "subjonctif plus-que-parfait",
                     "impératif", "infinitifs et participes"];
 function construireConjugaisons() {
   const s = $("choix-temps");
@@ -1195,7 +1267,7 @@ function documentXml() {
   const b = [], L = 9638;
   b.push(para(run("Traduction latine – dossier de travail"), { style: "Title" }));
   b.push(tableau([[R("Nom : ", { b: true }) + R(ou(state.nom)), R("Classe : ", { b: true }) + R(ou(state.classe)), R("Date : ", { b: true }) + R(dateFr(state.date))],
-    [R("Niveau : ", { b: true }) + R(state.niveau === 2 ? "2 – parcours balisé (coloration automatique)" : "1 – parcours tracé"), R(""), R("")]], [4400, 2600, 2638], false));
+    [R("Parcours : ", { b: true }) + R([...new Set(state.phrases.map((p) => p.niveau || state.niveau))].sort().map((k) => NIVEAUX[k]).join(" ; ")), R(""), R("")]], [4400, 2600, 2638], false));
 
   b.push(titre("1. Le texte latin", 1));
   b.push(para(run(state.texte.trim(), { i: true })));
@@ -1203,31 +1275,48 @@ function documentXml() {
   b.push(titre("2. Ma démarche", 1));
   b.push(legendeWord());
   state.phrases.forEach((p, n) => {
-    b.push(titre(`Phrase ${n + 1}`, 2));
+    const niv = p.niveau || state.niveau;
+    b.push(titre(`Phrase ${n + 1} – niveau ${NIVEAUX[niv].replace(/ \(.*\)/, "")}`, 2));
     b.push(para(phraseColoree(p), { keep: true }));
-    const avec = (champ, v) => p.mots.map((m, i) => [m, i]).filter(([, i]) => p[champ][i] === v);
-    const cas = (i) => (CASES.includes(p.marque[i]) ? ` (${NOM_LONG[p.marque[i]]})` : "");
-    const verbes = avec("marque", "verbe").map(([m, i]) => `${m} (${ou(p.analyse[i], "temps et personne non précisés")})`).join(" ; ");
-    const casMots = p.mots.map((m, i) => [m, i]).filter(([, i]) => p.marque[i] !== "verbe")
-      .map(([m, i]) => `${m} : ${enAttente(p, i) ? "non tranché (" + p.auto[i].keys.map((k) => NOM_LONG[k]).join(" / ") + ")" : NOM_LONG[p.marque[i]] || "non coloré"}`).join(" ; ");
-    const sujet = [avec("fonction", "sujet").map(([m, i]) => m + cas(i)).join(" "),
-      p.sujetInclus ? `sujet contenu dans le verbe${p.pronom.trim() ? " : « " + p.pronom.trim() + " »" : ""}` : ""].filter(Boolean).join(" – ");
-    const cod = p.sansCOD ? "pas de COD" : avec("fonction", "cod").map(([m, i]) => m + cas(i)).join(" ");
-    const autres = p.mots.map((m, i) => [m, i]).filter(([, i]) => p.fonction[i] && !["sujet", "cod"].includes(p.fonction[i]))
-      .map(([m, i]) => `${m} : ${p.fonction[i]}`).join(" ; ");
-    const lignes = [["Étape", "Ma réponse"], ["1. Verbe conjugué", ou(verbes)], ["2. Cas des mots", ou(casMots)]];
-    if (p.auto) {
-      const ambig = p.mots.map((m, i) => [m, i]).filter(([, i]) => p.auto[i] && p.auto[i].keys.length > 1)
-        .map(([m, i]) => `${m} : ${p.auto[i].keys.map((k) => ABR[k]).join(" / ")} → ${p.choix[i] ? "choix : " + NOM_LONG[p.choix[i]] : p.marque[i] ? "corrigé : " + NOM_LONG[p.marque[i]] : "non tranché"}`);
-      const inconnus = p.mots.filter((m, i) => p.auto[i] && p.auto[i].inconnu);
-      lignes.push(["Coloration automatique", `${ambig.length ? "Hypothèses multiples – " + ambig.join(" ; ") : "Aucune hypothèse multiple."}${inconnus.length ? "\nMots hors lexique (couleur devinée) : " + inconnus.join(", ") : ""}`]);
+    const idx = p.mots.map((m, i) => [m, i]);
+    const nonColores = idx.filter(([, i]) => !p.marque[i] && !enAttente(p, i)).map(([m]) => m).join(", ");
+    const ambigus = idx.filter(([, i]) => enAttente(p, i)).map(([m, i]) => `${m} (${p.auto[i].keys.map((k) => NOM_LONG[k]).join(" / ")})`).join(" ; ");
+
+    if (niv === 3) {
+      const couleurs = idx.filter(([, i]) => p.marque[i]).map(([m, i]) => `${m} : ${NOM_LONG[p.marque[i]]}`).join(" ; ");
+      const lignes = [["Couleurs choisies", ou(couleurs)]];
+      if (nonColores) lignes.push(["Mots laissés en noir", nonColores]);
+      lignes.push(["Mot à mot", ou(p.motamot)], ["En bon français", ou(p.trad)]);
+      b.push(tableau(lignes.map(([a, c]) => [R(a, { b: true }), R(c)]), [2600, L - 2600], false));
+      return;
     }
-    lignes.push(["3. Sujet", ou(sujet)], ["4. COD", ou(cod)], ["5. Autres mots", ou(autres)]);
+
+    const verbes = idx.filter(([, i]) => p.marque[i] === "verbe").map(([m, i]) => {
+      const a = p.analyse[i] || {};
+      return `${m} : ${a.tm || "temps et mode ?"} – voix ${a.voix || "?"} – ${a.pers || "personne ?"}`;
+    }).join("\n");
+    const infinitifs = idx.filter(([, i]) => p.marque[i] === "inf").map(([m]) => m).join(", ");
+    const lignes = [["Étape", "Ma réponse"], ["1. Verbe(s) conjugué(s)", ou(verbes) + (infinitifs ? `\nInfinitif(s) : ${infinitifs}` : "")]];
+    ETAPES.filter((e) => e.cas).forEach((e) => {
+      const cas = e.cas === "nom" ? ["nom", "voc"] : [e.cas];
+      const mots = idx.filter(([, i]) => cas.includes(p.marque[i]))
+        .map(([m, i]) => `${m}${p.marque[i] === "voc" ? " (vocatif)" : ""} : ${p.fonction[i] || "fonction non précisée"}`);
+      if (e.cas === "nom" && p.sujetInclus) mots.push(`sujet contenu dans le verbe${p.pronom.trim() ? " : « " + p.pronom.trim() + " »" : ""}`);
+      lignes.push([`${e.num}. ${NOM_LONG[e.cas]}`, ou(mots.join("\n"), "aucun mot")]);
+    });
+    if (p.auto) {
+      const choix = idx.filter(([, i]) => p.auto[i] && p.auto[i].keys.length > 1 && p.marque[i])
+        .map(([m, i]) => `${m} : ${p.auto[i].keys.map((k) => ABR[k]).join(" / ")} → ${NOM_LONG[p.marque[i]]}`);
+      const inconnus = p.mots.filter((m, i) => p.auto[i] && p.auto[i].inconnu);
+      lignes.push(["Coloration automatique", [choix.length ? "Hypothèses tranchées – " + choix.join(" ; ") : "Aucune hypothèse tranchée.",
+        ambigus ? "Non tranchées : " + ambigus : "", inconnus.length ? "Mots hors lexique (couleur devinée) : " + inconnus.join(", ") : ""].filter(Boolean).join("\n")]);
+    }
+    if (nonColores) lignes.push(["Mots laissés en noir", nonColores]);
     b.push(tableau(lignes.map((l, r) => (r === 0 ? l : [R(l[0], { b: true }), R(l[1])])), [2600, L - 2600]));
-    b.push(para(run("6. Vocabulaire", { b: true }), { keep: true, after: 60 }));
+    b.push(para(run("3. Vocabulaire", { b: true }), { keep: true, after: 60 }));
     b.push(tableau([["Mot du texte", "Forme du dictionnaire", "Sens"],
       ...p.mots.map((m, i) => [R(m, styleMarque(p.marque[i], { b: true })), R(ou(p.dico[i])), R(ou(p.sens[i]))])], [2400, 3000, L - 5400]));
-    b.push(para(run("7. Traduction", { b: true }), { keep: true, after: 60 }));
+    b.push(para(run("4. Traduction", { b: true }), { keep: true, after: 60 }));
     b.push(tableau([[R("Mot à mot", { b: true }), R(ou(p.motamot))], [R("En bon français", { b: true }), R(ou(p.trad))]], [2600, L - 2600], false));
   });
 
