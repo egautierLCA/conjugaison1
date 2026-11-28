@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aide à la traduction</title>
+<style>
+  :root {
+    --bg: #f7f8fb; --surface: #ffffff; --text: #1d2433; --muted: #5a6478;
+    --accent: #2f5aa8; --accent-text: #ffffff; --border: #d5dae3; --head: #e3eaf6;
+    --nom: #d32f2f; --nom-bg: #fde3e3;
+    --voc: #9a7b00; --voc-bord: #e0b800; --voc-bg: #fff4b8;
+    --acc: #1e63d6; --acc-bg: #dce8fd;
+    --gen: #c96a00; --gen-bord: #f08a00; --gen-bg: #ffe5c7;
+    --dat: #2e8b3a; --dat-bg: #dcf2de;
+    --abl: #c2297a; --abl-bord: #e0479a; --abl-bg: #fde0f0;
+    --verbe: #d32f2f;
+    --hint-bg: #fff8db; --hint-border: #e7cf6a;
+    --ombre: 0 8px 30px rgba(20, 30, 50, .25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171d; --surface: #1d2129; --text: #e6e9ef; --muted: #a2abbb;
+      --accent: #7ea6ef; --accent-text: #0f1420; --border: #353b47; --head: #263049;
+      --nom: #ff8a80; --nom-bg: #4a2020; --voc: #ffd54f; --voc-bord: #ffd54f; --voc-bg: #4a4018;
+      --acc: #8ab4ff; --acc-bg: #1f3150; --gen: #ffb74d; --gen-bord: #ffb74d; --gen-bg: #4a3218;
+      --dat: #81c784; --dat-bg: #1f3d23; --abl: #f48fc1; --abl-bord: #f48fc1; --abl-bg: #4a1f37;
+      --verbe: #ff6b6b; --hint-bg: #3a3420; --hint-border: #7a6a2c; --ombre: 0 8px 30px rgba(0, 0, 0, .6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171d; --surface: #1d2129; --text: #e6e9ef; --muted: #a2abbb;
+    --accent: #7ea6ef; --accent-text: #0f1420; --border: #353b47; --head: #263049;
+    --nom: #ff8a80; --nom-bg: #4a2020; --voc: #ffd54f; --voc-bord: #ffd54f; --voc-bg: #4a4018;
+    --acc: #8ab4ff; --acc-bg: #1f3150; --gen: #ffb74d; --gen-bord: #ffb74d; --gen-bg: #4a3218;
+    --dat: #81c784; --dat-bg: #1f3d23; --abl: #f48fc1; --abl-bord: #f48fc1; --abl-bg: #4a1f37;
+    --verbe: #ff6b6b; --hint-bg: #3a3420; --hint-border: #7a6a2c; --ombre: 0 8px 30px rgba(0, 0, 0, .6);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: Arial, Helvetica, "Segoe UI", system-ui, sans-serif; line-height: 1.5;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 110px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  h3 { font-size: 1rem; margin: 16px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+  label { font-weight: bold; font-size: .9rem; }
+  input, select, textarea {
+    font: inherit; font-size: .95rem; padding: 7px 9px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--bg); color: var(--text); width: 100%;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .grid3 > div { display: flex; flex-direction: column; gap: 4px; }
+  button {
+    font: inherit; font-weight: bold; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text);
+  }
+  button.sec { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+  .niveaux label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-weight: normal; cursor: pointer; }
+  .niveaux input { width: auto; margin-top: 4px; }
+  .niveaux label:has(input:checked) { border-color: var(--accent); background: var(--head); }
+  .entete { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .alerte { margin: 8px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--hint-bg); border: 1px solid var(--hint-border); }
+  .liste .ligne.ligne3 { grid-template-columns: minmax(90px, 150px) 1fr minmax(110px, 160px); }
+  @media (max-width: 560px) { .liste .ligne.ligne3 { grid-template-columns: 1fr 1fr; } .liste .ligne.ligne3 .pastille { grid-column: 1 / -1; justify-self: start; } }
+  .pile { position: relative; }
+  .ia { align-self: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: .9rem; line-height: 1; }
+  .bulle { display: block; max-width: 230px; font-size: .8rem; line-height: 1.35; padding: 6px 8px; border-radius: 6px;
+           background: var(--hint-bg); border: 1px solid var(--hint-border); color: var(--text); }
+  .consigne-zone { background: var(--head); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .consigne-zone h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .consigne-zone .consigne { margin: 0; }
+  .phrase-zone { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+  .pastille { display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: bold; border: 2px solid var(--border); }
+  .pastille.k-verbe, .pastille.k-inf { border-width: 2px; }
+  button.petit { padding: 4px 10px; font-size: .88rem; }
+  .palette .bord { border-color: var(--border); }
+  table.verbes { min-width: 560px; }
+  table.verbes select { min-width: 120px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { padding: 5px 11px; font-size: .9rem; }
+  .tabs button[aria-pressed="false"] { background: transparent; color: var(--accent); }
+  .latin { font-size: 1.05rem; font-style: italic; margin: 0 0 10px; }
+  .outils-mots { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .auto { font-size: 1rem; }
+  .mots { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+  .mot {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 48px;
+    padding: 4px 10px; border-radius: 8px; border: 2px dashed var(--border);
+    background: var(--surface); color: var(--text); font-weight: normal; font-size: 1.05rem; line-height: 1.3;
+  }
+  .mot small { font-size: .72rem; font-weight: bold; min-height: 1em; color: var(--muted); }
+  .mot.inactif { cursor: default; }
+  .k-nom { border: 2px solid var(--nom); background: var(--nom-bg); } .k-nom small { color: var(--nom); }
+  .k-voc { border: 2px solid var(--voc-bord); background: var(--voc-bg); } .k-voc small { color: var(--voc); }
+  .k-acc { border: 2px solid var(--acc); background: var(--acc-bg); } .k-acc small { color: var(--acc); }
+  .k-gen { border: 2px solid var(--gen-bord); background: var(--gen-bg); } .k-gen small { color: var(--gen); }
+  .k-dat { border: 2px solid var(--dat); background: var(--dat-bg); } .k-dat small { color: var(--dat); }
+  .k-abl { border: 2px solid var(--abl-bord); background: var(--abl-bg); } .k-abl small { color: var(--abl); }
+  .k-verbe { border: 3px solid var(--verbe); background: transparent; font-weight: bold; } .k-verbe small { color: var(--verbe); }
+  .k-inf { border: 3px dashed var(--verbe); background: transparent; } .k-inf small { color: var(--verbe); }
+  .k-inv { border: 2px solid transparent; background: transparent; }
+  .pile { display: inline-flex; flex-direction: column; gap: 3px; padding: 3px; border-radius: 10px; border: 1px dotted var(--muted); }
+  .pile .mot { padding: 1px 9px; font-size: .95rem; }
+  .pile-titre { font-size: .68rem; color: var(--muted); text-align: center; }
+  .legende { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin-top: 12px; align-items: center; }
+  .legende i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; font-style: normal; }
+  .palette { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .palette button { color: var(--text); font-weight: bold; padding: 6px 10px; }
+  .palette button[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .palette .effacer { border: 2px solid var(--border); background: var(--surface); }
+  .etapes { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
+  .etapes button { font-size: .82rem; padding: 5px 8px; }
+  .etapes button[aria-current="false"] { background: transparent; color: var(--accent); }
+  .consigne { margin: 0 0 10px; }
+  .indice { background: var(--hint-bg); border: 1px solid var(--hint-border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .liste { margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .liste .ligne { display: grid; grid-template-columns: minmax(90px, 160px) 1fr; gap: 8px; align-items: center; }
+  .vide { color: var(--muted); font-style: italic; }
+  .chk { display: flex; gap: 8px; align-items: center; font-weight: normal; margin-top: 10px; }
+  .chk input { width: auto; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; vertical-align: middle; }
+  th { background: var(--head); font-size: .86rem; }
+  .vocab { min-width: 600px; }
+  .vocab td:first-child { font-weight: bold; white-space: nowrap; }
+  .aides li { font-size: .9rem; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+
+  /* Boîte à outils */
+  .fab { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; z-index: 1000; max-width: calc(100vw - 32px); }
+  .fab button { box-shadow: var(--ombre); }
+  @media (max-width: 560px) { .fab { gap: 6px; } .fab button { padding: 6px 9px; font-size: .82rem; } }
+  .tiroir {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100vw); z-index: 30;
+    background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--ombre);
+    display: flex; flex-direction: column; transform: translateX(105%); transition: transform .2s ease;
+  }
+  .tiroir.ouvert { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .tiroir { transition: none; } }
+  .tiroir-tete { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .tiroir-tete .fermer { margin-left: auto; }
+  .tiroir-corps { flex: 1; overflow: auto; padding: 12px; }
+  .fenetre {
+    position: fixed; top: 70px; left: 24px; z-index: 40; display: flex; flex-direction: column;
+    width: min(660px, calc(100vw - 16px)); height: min(520px, calc(100vh - 100px)); min-width: 260px; min-height: 160px;
+    max-width: 100vw; max-height: 100vh; resize: both; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--ombre);
+  }
+  .fen-tete {
+    display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; background: var(--head);
+    border-bottom: 1px solid var(--border); cursor: move; user-select: none; touch-action: none;
+  }
+  .fen-tete .fen-aide { font-size: .78rem; color: var(--muted); }
+  .fen-tete .fermer { margin-left: auto; padding: 3px 10px; }
+  .fen-corps { flex: 1; overflow: auto; padding: 12px; }
+  #gaffiot-frame { width: 100%; height: calc(100vh - 210px); min-height: 320px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .modeles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .modele table { font-size: .86rem; }
+  .modele caption { text-align: left; font-weight: bold; padding: 4px 0; font-size: .9rem; }
+  td.c-nom { border-left: 5px solid var(--nom); } td.c-voc { border-left: 5px solid var(--voc-bord); }
+  td.c-acc { border-left: 5px solid var(--acc); } td.c-gen { border-left: 5px solid var(--gen-bord); }
+  td.c-dat { border-left: 5px solid var(--dat); } td.c-abl { border-left: 5px solid var(--abl-bord); }
+  .conj table { font-size: .86rem; min-width: 480px; }
+  .conj td b, .modele td b { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="entete">
+    <div>
+      <h1>Aide à la traduction latine</h1>
+      <p class="sub">Trois parcours : balisé (le plus guidé), tracé, hors piste (en autonomie).</p>
+    </div>
+  </div>
+
+  <!-- 1. Identité, parcours, texte -->
+  <section class="card" id="depart" aria-labelledby="t-depart">
+    <h2 id="t-depart">1. Ton texte</h2>
+    <div class="grid3">
+      <div><label for="nom">Nom et prénom</label><input id="nom" autocomplete="name"></div>
+      <div><label for="classe">Classe</label><input id="classe" placeholder="ex. : 4e B"></div>
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+    </div>
+    <div class="niveaux" role="radiogroup" aria-label="Parcours">
+      <label data-parcours="balise"><input type="radio" name="parcours" value="balise"> <span><strong>Parcours balisé</strong><br>Les couleurs des cas sont déjà en place : tu trouves les fonctions et le nombre, puis tu traduis. <em>Si la page hésite sur un mot, ton professeur choisira la bonne couleur.</em></span></label>
+      <label data-parcours="trace"><input type="radio" name="parcours" value="trace"> <span><strong>Parcours tracé</strong><br>Tu repères les cas étape par étape, puis leur fonction et leur nombre, puis tu traduis.</span></label>
+      <label data-parcours="horspiste"><input type="radio" name="parcours" value="horspiste"> <span><strong>Parcours hors piste</strong><br>Tu colores seul toute la phrase, dans l'ordre que tu veux, puis tu traduis.</span></label>
+    </div>
+    <div style="margin-top:12px">
+      <label for="texte">Texte latin à traduire</label>
+      <textarea id="texte" rows="4" placeholder="Colle ou recopie ici le texte latin, par exemple : Puella rosam amat. Agricolae in agris laborant."></textarea>
+    </div>
+    <div class="row">
+      <button id="commencer">Commencer l'analyse</button>
+      <button id="recommencer" class="sec">Tout effacer</button>
+    </div>
+  </section>
+
+  <!-- 2. Analyse -->
+  <section class="card" id="analyse" hidden aria-labelledby="t-analyse">
+    <h2 id="t-analyse">2. Analyse, phrase par phrase</h2>
+    <div class="tabs" id="tabs" role="group" aria-label="Choisir la phrase"></div>
+    <div class="etapes" id="etapes" role="group" aria-label="Étapes de la méthode"></div>
+    <div class="consigne-zone" aria-live="polite">
+      <h3 id="etape-titre"></h3>
+      <p class="consigne" id="etape-consigne"></p>
+      <p class="alerte" id="alerte" hidden></p>
+    </div>
+    <div class="phrase-zone">
+      <p class="latin" id="phrase-latine"></p>
+      <div class="outils-mots" id="outils-auto">
+        <label class="chk" style="margin:0"><input type="checkbox" id="clignoter"> Faire clignoter les hypothèses (au lieu de les empiler)</label>
+      </div>
+      <div id="palette-zone"></div>
+      <div class="mots" id="mots"></div>
+      <div class="legende" id="legende"></div>
+    </div>
+    <div id="etape-contenu"></div>
+    <div class="row" id="ligne-indice"><button id="btn-indice" class="sec">💡 Afficher l'indice</button></div>
+    <div class="indice" id="indice" hidden></div>
+    <div class="row" style="justify-content:space-between">
+      <button id="prec" class="sec">← Étape précédente</button>
+      <button id="suiv">Étape suivante →</button>
+    </div>
+  </section>
+
+  <!-- 3. Aides + export -->
+  <section class="card" id="bilan" hidden>
+    <h2>Aides utilisées</h2>
+    <ul class="aides" id="aides"></ul>
+    <div class="row"><button id="telecharger">⬇ Télécharger mon travail (Word)</button></div>
+    <p class="vide" style="margin:8px 0 0">Le fichier contient le texte latin, ta démarche étape par étape, les aides utilisées et ta traduction.
+      Ton travail est aussi enregistré dans ce navigateur.</p>
+  </section>
+</main>
+
+<!-- Boîte à outils -->
+<div class="fab" role="group" aria-label="Boîte à outils">
+  <button data-outil="gaffiot">📖 Gaffiot</button>
+  <button data-outil="declinaisons">📋 Déclinaisons</button>
+  <button data-outil="conjugaisons">📋 Conjugaisons</button>
+</div>
+<aside class="tiroir" id="tiroir" aria-label="Dictionnaire Gaffiot" aria-hidden="true">
+  <div class="tiroir-tete">
+    <strong>📖 Dictionnaire Gaffiot</strong>
+    <button class="sec fermer" id="fermer-tiroir" aria-label="Fermer le Gaffiot">✕</button>
+  </div>
+  <div class="tiroir-corps">
+    <form id="gaffiot-form" class="row" style="margin-top:0">
+      <input id="gaffiot-mot" type="search" placeholder="Forme du dictionnaire : puella, amo…" autocomplete="off" style="flex:1 1 200px;width:auto">
+      <button type="submit">Chercher</button>
+    </form>
+    <p class="vide" style="margin:6px 0 8px;font-size:.85rem">Si la fenêtre reste vide, le site refuse d'être affiché ici :
+      <a id="gaffiot-lien" href="https://www.gaffiot.fr/" target="_blank" rel="noopener">ouvre le Gaffiot dans un nouvel onglet</a>.</p>
+    <iframe id="gaffiot-frame" title="Dictionnaire Gaffiot" src="about:blank" referrerpolicy="no-referrer"></iframe>
+  </div>
+</aside>
+
+<section class="fenetre" id="fen-declinaisons" role="dialog" aria-label="Tableaux des déclinaisons" hidden>
+  <div class="fen-tete" title="Fais glisser pour déplacer la fenêtre">
+    <strong>📋 Déclinaisons</strong><span class="fen-aide">⠿ déplacer</span>
+    <button class="sec fermer" data-fermer="declinaisons" aria-label="Fermer les déclinaisons">✕</button>
+  </div>
+  <div class="fen-corps" id="panneau-declinaisons"></div>
+</section>
+
+<section class="fenetre" id="fen-conjugaisons" role="dialog" aria-label="Tableaux des conjugaisons" hidden>
+  <div class="fen-tete" title="Fais glisser pour déplacer la fenêtre">
+    <strong>📋 Conjugaisons</strong><span class="fen-aide">⠿ déplacer</span>
+    <button class="sec fermer" data-fermer="conjugaisons" aria-label="Fermer les conjugaisons">✕</button>
+  </div>
+  <div class="fen-corps conj">
+    <div class="row" style="margin-top:0">
+      <label for="choix-temps" style="flex:0 0 auto">Temps</label>
+      <select id="choix-temps" style="flex:1 1 200px;width:auto"></select>
+    </div>
+    <div id="tables-conj"></div>
+  </div>
+</section>
+
+<!-- ===================== Moteur morphologique (sans interface) ===================== -->
+<script id="moteur">
+const Moteur = (() => {
+  const CAS = ["nom", "voc", "acc", "gen", "dat", "abl"];
+  const NOM_CAS = { nom: "nominatif", voc: "vocatif", acc: "accusatif", gen: "génitif", dat: "datif", abl: "ablatif" };
+  const NB = { sg: "singulier", pl: "pluriel" };
+  const GENRE = { m: "masculin", f: "féminin", n: "neutre", x: "" };
+  const PERS = ["P1", "P2", "P3", "P4", "P5", "P6"];
+  const norm = (w) => String(w).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/j/g, "i").replace(/v/g, "u");
+  const index = new Map();
+  function ajouter(forme, a) {
+    if (!forme || forme === "—" || forme === "–") return;
+    const k = norm(forme);
+    if (!index.has(k)) index.set(k, []);
+    const l = index.get(k);
+    if (!l.some((x) => x.k === a.k && x.txt === a.txt && x.lemme === a.lemme)) l.push(a);
+  }
+  const paire = (rad, fin) => [[rad, fin]];
+  const nomPaire = (nom, rad) => (nom.startsWith(rad) ? [rad, nom.slice(rad.length)] : [nom, ""]);
+  const joindre = (alts) => (alts || []).map(([r, f]) => r + f);
+
+  /* ---------- Noms ---------- */
+  function paradigmeNom(nom, gen, genre, fl = "") {
+    const flags = new Set(fl.split(" ").filter(Boolean));
+    let d, rad;
+    if (flags.has("pl")) {
+      if (gen.endsWith("arum")) { d = 1; rad = gen.slice(0, -4); }
+      else if (gen.endsWith("orum")) { d = 2; rad = gen.slice(0, -4); }
+      else if (gen.endsWith("ium")) { d = 3; rad = gen.slice(0, -3); flags.add("i"); }
+      else { d = 3; rad = gen.slice(0, -2); }
+    } else if (gen.endsWith("ae")) { d = 1; rad = gen.slice(0, -2); }
+    else if (gen.endsWith("ei") && nom.endsWith("es")) { d = 5; rad = gen.slice(0, -2); }
+    else if (gen.endsWith("us")) { d = 4; rad = gen.slice(0, -2); }
+    else if (gen.endsWith("is")) { d = 3; rad = gen.slice(0, -2); }
+    else { d = 2; rad = gen.slice(0, -1); }
+    const i = flags.has("i"), N = "N";
+    let sg, pl;
+    if (d === 1) { sg = [N, N, "am", "ae", "ae", "a"]; pl = ["ae", "ae", "as", "arum", "is", "is"]; }
+    else if (d === 2 && genre === "n") { sg = [N, N, N, "i", "o", "o"]; pl = ["a", "a", "a", "orum", "is", "is"]; }
+    else if (d === 2) {
+      const voc = nom.endsWith("ius") ? "" : nom.endsWith("us") ? "e" : N;
+      sg = [N, voc, "um", "i", "o", "o"]; pl = ["i", "i", "os", "orum", "is", "is"];
+    } else if (d === 3 && genre === "n") { sg = [N, N, N, "is", "i", i ? "i" : "e"]; pl = [i ? "ia" : "a", i ? "ia" : "a", i ? "ia" : "a", i ? "ium" : "um", "ibus", "ibus"]; }
+    else if (d === 3) { sg = [N, N, "em", "is", "i", "e"]; pl = ["es", "es", "es", i ? "ium" : "um", "ibus", "ibus"]; }
+    else if (d === 4) { sg = [N, N, "um", "us", "ui", "u"]; pl = ["us", "us", "us", "uum", "ibus", "ibus"]; }
+    else { sg = [N, N, "em", "ei", "ei", "e"]; pl = ["es", "es", "es", "erum", "ebus", "ebus"]; }
+    const fab = (fins) => Object.fromEntries(CAS.map((c, k) => [c, fins[k] === N ? [nomPaire(nom, rad)] : paire(rad, fins[k])]));
+    return { lemme: `${nom}, ${gen}, ${genre}.`, decl: d, genre,
+             sg: flags.has("pl") ? null : fab(sg), pl: flags.has("sg") ? null : fab(pl) };
+  }
+  function paradigmeExplicite(lemme, genre, sg, pl) {
+    const fab = (s) => s ? Object.fromEntries(s.split("|").map((x, k) => [CAS[k], x === "—" ? [] : x.split("/").map((f) => [f, ""])])) : null;
+    return { lemme, genre, sg: fab(sg), pl: fab(pl) };
+  }
+  function indexerNom(p) {
+    for (const nb of ["sg", "pl"]) if (p[nb]) for (const c of CAS)
+      for (const f of joindre(p[nb][c])) ajouter(f, { k: c, txt: `${NOM_CAS[c]} ${NB[nb]}`, lemme: p.lemme });
+  }
+
+  /* ---------- Adjectifs (et participes, pronoms-adjectifs) ---------- */
+  function paradigmeAdj(entree, fl = "") {
+    const flags = new Set(fl.split(" ").filter(Boolean));
+    const p = entree.split(",").map((s) => s.trim());
+    const g = {};
+    if (p.length === 3 && p[1].endsWith("a")) {
+      const rad = p[1].slice(0, -1);
+      const m = paradigmeNom(p[0], rad + "i", "m"); const f = paradigmeNom(p[1], rad + "ae", "f"); const n = paradigmeNom(rad + "um", rad + "i", "n");
+      if (flags.has("mi")) m.sg.voc = [["mi", ""]];
+      g.m = m; g.f = f; g.n = n;
+    } else {
+      let rad, nm, nf, nn;
+      if (p.length === 3) { rad = p[1].slice(0, -2); nm = p[0]; nf = p[1]; nn = p[2]; }
+      else if (p[0].endsWith("is") && p[1].endsWith("e")) { rad = p[0].slice(0, -2); nm = nf = p[0]; nn = p[1]; }
+      else { rad = p[1].slice(0, -2); nm = nf = nn = p[0]; }
+      const i = !flags.has("-i"), part = flags.has("part");
+      const abl = part ? [[rad, "e"], [rad, "i"]] : [[rad, i ? "i" : "e"]];
+      const mf = (nomi) => ({
+        sg: { nom: [nomPaire(nomi, rad)], voc: [nomPaire(nomi, rad)], acc: paire(rad, "em"), gen: paire(rad, "is"), dat: paire(rad, "i"), abl },
+        pl: { nom: paire(rad, "es"), voc: paire(rad, "es"), acc: paire(rad, "es"), gen: paire(rad, i || part ? "ium" : "um"), dat: paire(rad, "ibus"), abl: paire(rad, "ibus") } });
+      const na = i || part ? "ia" : "a";
+      g.m = mf(nm); g.f = mf(nf);
+      g.n = { sg: { nom: [nomPaire(nn, rad)], voc: [nomPaire(nn, rad)], acc: [nomPaire(nn, rad)], gen: paire(rad, "is"), dat: paire(rad, "i"), abl },
+              pl: { nom: paire(rad, na), voc: paire(rad, na), acc: paire(rad, na), gen: paire(rad, i || part ? "ium" : "um"), dat: paire(rad, "ibus"), abl: paire(rad, "ibus") } };
+    }
+    return { lemme: p.join(", "), genres: g };
+  }
+  function paradigmePronominal(m, f, n, rad) {
+    const P = (nomi, fins) => Object.fromEntries(CAS.map((c, k) => [c, k === 0 ? [[nomi, ""]] : fins[k] === null ? [] : paire(rad, fins[k])]));
+    const pl = (a, b, c) => Object.fromEntries(CAS.map((cas, k) => [cas, k === 1 ? [] : paire(rad, [a, null, b, c, "is", "is"][k])]));
+    return { lemme: `${m}, ${f}, ${n}`, genres: {
+      m: { sg: P(m, [0, null, "um", "ius", "i", "o"]), pl: pl("i", "os", "orum") },
+      f: { sg: P(f, [0, null, "am", "ius", "i", "a"]), pl: pl("ae", "as", "arum") },
+      n: { sg: Object.assign(P(n, [0, null, null, "ius", "i", "o"]), { acc: [[n, ""]] }), pl: pl("a", "a", "orum") } } };
+  }
+  function pronomExplicite(lemme, genres) {
+    const g = {};
+    for (const [ge, [sg, pl]] of Object.entries(genres)) g[ge] = paradigmeExplicite(lemme, ge, sg, pl);
+    return { lemme, genres: g };
+  }
+  function indexerAdj(p, prefixe = "", lemme = p.lemme) {
+    for (const [ge, par] of Object.entries(p.genres)) for (const nb of ["sg", "pl"]) if (par[nb]) for (const c of CAS)
+      for (const f of joindre(par[nb][c]))
+        ajouter(f, { k: c, txt: `${prefixe}${NOM_CAS[c]} ${NB[nb]}${GENRE[ge] ? " " + GENRE[ge] : ""}`, lemme });
+  }
+
+  /* ---------- Verbes ---------- */
+  const T = {
+    pres: { 1: ["o", "as", "at", "amus", "atis", "ant"], 2: ["eo", "es", "et", "emus", "etis", "ent"], 3: ["o", "is", "it", "imus", "itis", "unt"],
+            "3io": ["io", "is", "it", "imus", "itis", "iunt"], 4: ["io", "is", "it", "imus", "itis", "iunt"] },
+    voy: { 1: "aba", 2: "eba", 3: "eba", "3io": "ieba", 4: "ieba" },
+    fut: { 1: ["abo", "abis", "abit", "abimus", "abitis", "abunt"], 2: ["ebo", "ebis", "ebit", "ebimus", "ebitis", "ebunt"],
+           3: ["am", "es", "et", "emus", "etis", "ent"], "3io": ["iam", "ies", "iet", "iemus", "ietis", "ient"], 4: ["iam", "ies", "iet", "iemus", "ietis", "ient"] },
+    presP: { 1: ["or", "aris", "atur", "amur", "amini", "antur"], 2: ["eor", "eris", "etur", "emur", "emini", "entur"], 3: ["or", "eris", "itur", "imur", "imini", "untur"],
+             "3io": ["ior", "eris", "itur", "imur", "imini", "iuntur"], 4: ["ior", "iris", "itur", "imur", "imini", "iuntur"] },
+    futP: { 1: ["abor", "aberis", "abitur", "abimur", "abimini", "abuntur"], 2: ["ebor", "eberis", "ebitur", "ebimur", "ebimini", "ebuntur"],
+            3: ["ar", "eris", "etur", "emur", "emini", "entur"], "3io": ["iar", "ieris", "ietur", "iemur", "iemini", "ientur"], 4: ["iar", "ieris", "ietur", "iemur", "iemini", "ientur"] },
+    infA: { 1: "are", 2: "ere", 3: "ere", "3io": "ere", 4: "ire" },
+    infP: { 1: "ari", 2: "eri", 3: "i", "3io": "i", 4: "iri" },
+    imper: { 1: ["a", "ate"], 2: ["e", "ete"], 3: ["e", "ite"], "3io": ["e", "ite"], 4: ["i", "ite"] },
+    subj: { 1: ["em", "es", "et", "emus", "etis", "ent"], 2: ["eam", "eas", "eat", "eamus", "eatis", "eant"], 3: ["am", "as", "at", "amus", "atis", "ant"],
+            "3io": ["iam", "ias", "iat", "iamus", "iatis", "iant"], 4: ["iam", "ias", "iat", "iamus", "iatis", "iant"] },
+    subjP: { 1: ["er", "eris", "etur", "emur", "emini", "entur"], 2: ["ear", "earis", "eatur", "eamur", "eamini", "eantur"], 3: ["ar", "aris", "atur", "amur", "amini", "antur"],
+             "3io": ["iar", "iaris", "iatur", "iamur", "iamini", "iantur"], 4: ["iar", "iaris", "iatur", "iamur", "iamini", "iantur"] },
+    part: { 1: ["ans", "antis"], 2: ["ens", "entis"], 3: ["ens", "entis"], "3io": ["iens", "ientis"], 4: ["iens", "ientis"] },
+  };
+  const PERS_A = ["m", "s", "t", "mus", "tis", "nt"], PERS_P = ["r", "ris", "tur", "mur", "mini", "ntur"];
+  const PF = ["i", "isti", "it", "imus", "istis", "erunt"], PQP = ["eram", "eras", "erat", "eramus", "eratis", "erant"], FA = ["ero", "eris", "erit", "erimus", "eritis", "erint"];
+  const SPF = ["erim", "eris", "erit", "erimus", "eritis", "erint"], SPQP = ["issem", "isses", "isset", "issemus", "issetis", "issent"];
+  const IMPER_IRR = { dico: "dic", duco: "duc", facio: "fac" };
+
+  function paradigmeVerbe(entree) {
+    const [p1, inf, pf, sup] = entree.split(",").map((s) => s.trim());
+    const dep = p1.endsWith("or");
+    let c;
+    if (!dep) c = inf.endsWith("are") ? "1" : inf.endsWith("ire") ? "4" : p1.endsWith("eo") ? "2" : p1.endsWith("io") ? "3io" : "3";
+    else c = inf.endsWith("ari") ? "1" : inf.endsWith("eri") ? "2" : inf.endsWith("iri") ? "4" : p1.endsWith("ior") ? "3io" : "3";
+    let rad;
+    if (dep) rad = p1.slice(0, ["2", "3io", "4"].includes(c) ? -3 : -2);
+    else rad = c === "1" || c === "2" ? inf.slice(0, -3) : c === "3" ? p1.slice(0, -1) : p1.slice(0, -2);
+    const t = {}, six = (fins) => fins.map((f) => [rad, f]);
+    if (!dep) {
+      t["présent"] = six(T.pres[c]);
+      t["imparfait"] = PERS_A.map((p) => [rad, T.voy[c] + p]);
+      t["futur"] = six(T.fut[c]);
+      t["subjonctif présent"] = six(T.subj[c]);
+      t["subjonctif imparfait"] = PERS_A.map((p) => [rad, T.infA[c] + p]);
+      if (pf && pf !== "-") {
+        const r = pf.slice(0, -1);
+        t["parfait"] = PF.map((f) => [r, f]); t["plus-que-parfait"] = PQP.map((f) => [r, f]); t["futur antérieur"] = FA.map((f) => [r, f]);
+        t["subjonctif parfait"] = SPF.map((f) => [r, f]); t["subjonctif plus-que-parfait"] = SPQP.map((f) => [r, f]);
+        t["infinitif parfait"] = [[r, "isse"]];
+      }
+      if (sup && sup !== "-") {
+        t["présent passif"] = six(T.presP[c]);
+        t["imparfait passif"] = PERS_P.map((p) => [rad, T.voy[c] + p]);
+        t["futur passif"] = six(T.futP[c]);
+        t["subjonctif présent passif"] = six(T.subjP[c]);
+        t["subjonctif imparfait passif"] = PERS_P.map((p) => [rad, T.infA[c] + p]);
+        t["infinitif passif"] = [[rad, T.infP[c]]];
+      }
+      t["infinitif présent"] = [[rad, T.infA[c]]];
+      t["impératif"] = IMPER_IRR[p1] ? [[IMPER_IRR[p1], ""], null, null, [rad, T.imper[c][1]], null, null] : [[rad, T.imper[c][0]], null, null, [rad, T.imper[c][1]], null, null];
+    } else {
+      t["présent"] = six(T.presP[c]);
+      t["imparfait"] = PERS_P.map((p) => [rad, T.voy[c] + p]);
+      t["futur"] = six(T.futP[c]);
+      t["subjonctif présent"] = six(T.subjP[c]);
+      t["subjonctif imparfait"] = PERS_P.map((p) => [rad, T.infA[c] + p]);
+      t["infinitif présent"] = [[rad, T.infP[c]]];
+    }
+    const ppp = dep ? (pf && pf.endsWith("us") ? pf.slice(0, -2) : null) : (sup && sup.endsWith("um") ? sup.slice(0, -2) : null);
+    return { lemme: [p1, inf, pf, sup].filter((x) => x && x !== "-").join(", "), conj: c, dep, temps: t,
+             partPres: paradigmeAdj(`${rad}${T.part[c][0]}, ${rad}${T.part[c][1]}`, "part"),
+             partPf: ppp ? paradigmeAdj(`${ppp}us, ${ppp}a, ${ppp}um`) : null };
+  }
+  function paradigmeIrregulier(lemme, d, prefixe = "", pfPrefixe = null) {
+    const t = {}, P = (s) => s.split(" ").map((f) => (f === "–" ? null : [prefixe + f, ""]));
+    for (const [k, v] of Object.entries(d)) if (!["pf", "pf2", "inf", "imper", "sup"].includes(k)) t[k] = P(v);
+    const pfs = [d.pf, d.pf2].filter(Boolean).map((r) => (pfPrefixe !== null ? pfPrefixe : prefixe + r));
+    if (pfs.length) {
+      if (!t["parfait"]) t["parfait"] = PF.map((f) => [pfs[0] + f, ""]);
+      t["plus-que-parfait"] = PQP.map((f) => [pfs[0] + f, ""]); t["futur antérieur"] = FA.map((f) => [pfs[0] + f, ""]);
+      t["infinitif parfait"] = [[pfs[0] + "isse", ""]];
+      t["subjonctif parfait"] = SPF.map((f) => [pfs[0] + f, ""]); t["subjonctif plus-que-parfait"] = SPQP.map((f) => [pfs[0] + f, ""]);
+      if (pfs[1]) t["parfait (2)"] = PF.map((f) => [pfs[1] + f, ""]);
+    }
+    t["infinitif présent"] = [[prefixe + d.inf, ""]];
+    if (d.imper) { const [a, b] = d.imper.split(" "); t["impératif"] = [[prefixe + a, ""], null, null, [prefixe + b, ""], null, null]; }
+    return { lemme, conj: "irr", temps: t, partPres: null, partPf: d.sup ? paradigmeAdj(`${d.sup.slice(0, -2)}us, ${d.sup.slice(0, -2)}a, ${d.sup.slice(0, -2)}um`) : null };
+  }
+  function indexerVerbe(v) {
+    for (const [temps, formes] of Object.entries(v.temps)) formes.forEach((p, k) => {
+      if (!p) return;
+      const f = p[0] + p[1];
+      if (temps.startsWith("infinitif")) ajouter(f, { k: "inf", txt: temps, lemme: v.lemme });
+      else ajouter(f, { k: "verbe", txt: `${temps.replace(" (2)", "")} ${PERS[k]}${v.dep ? " (déponent)" : ""}`, lemme: v.lemme,
+                        temps: temps.replace(" (2)", ""), pers: k + 1, dep: !!v.dep });
+    });
+    if (v.partPres) indexerAdj(v.partPres, "participe présent, ", v.lemme);
+    if (v.partPf) indexerAdj(v.partPf, "participe parfait, ", v.lemme);
+  }
+
+  /* ---------- Lexique (vocabulaire courant du collège) ---------- */
+  const NOMS = `puella,puellae,f;rosa,rosae,f;agricola,agricolae,m;nauta,nautae,m;poeta,poetae,m;incola,incolae,m;dea,deae,f;filia,filiae,f;
+via,viae,f;vita,vitae,f;aqua,aquae,f;terra,terrae,f;silva,silvae,f;insula,insulae,f;patria,patriae,f;regina,reginae,f;ancilla,ancillae,f;
+casa,casae,f;villa,villae,f;porta,portae,f;fortuna,fortunae,f;gloria,gloriae,f;ira,irae,f;lingua,linguae,f;littera,litterae,f;pecunia,pecuniae,f;
+poena,poenae,f;pugna,pugnae,f;sagitta,sagittae,f;stella,stellae,f;turba,turbae,f;unda,undae,f;victoria,victoriae,f;fabula,fabulae,f;fama,famae,f;
+femina,feminae,f;hora,horae,f;luna,lunae,f;mensa,mensae,f;amicitia,amicitiae,f;copia,copiae,f;cura,curae,f;causa,causae,f;epistula,epistulae,f;
+familia,familiae,f;fuga,fugae,f;iniuria,iniuriae,f;natura,naturae,f;praeda,praedae,f;provincia,provinciae,f;sapientia,sapientiae,f;umbra,umbrae,f;
+ara,arae,f;cena,cenae,f;culpa,culpae,f;forma,formae,f;fenestra,fenestrae,f;hasta,hastae,f;lacrima,lacrimae,f;memoria,memoriae,f;mora,morae,f;
+ora,orae,f;pirata,piratae,m;scriba,scribae,m;schola,scholae,f;tabula,tabulae,f;taberna,tabernae,f;columba,columbae,f;aquila,aquilae,f;
+divitiae,divitiarum,f,pl;insidiae,insidiarum,f,pl;Athenae,Athenarum,f,pl;
+Roma,Romae,f,sg;Italia,Italiae,f,sg;Gallia,Galliae,f,sg;Graecia,Graeciae,f,sg;Sicilia,Siciliae,f,sg;Africa,Africae,f,sg;Hispania,Hispaniae,f,sg;
+Britannia,Britanniae,f,sg;Minerva,Minervae,f,sg;Diana,Dianae,f,sg;Troia,Troiae,f,sg;
+dominus,domini,m;servus,servi,m;amicus,amici,m;equus,equi,m;filius,filii,m;gladius,gladii,m;legatus,legati,m;populus,populi,m;socius,socii,m;
+ventus,venti,m;animus,animi,m;campus,campi,m;cibus,cibi,m;inimicus,inimici,m;locus,loci,m;lupus,lupi,m;murus,muri,m;numerus,numeri,m;
+oculus,oculi,m;hortus,horti,m;ludus,ludi,m;nuntius,nuntii,m;tyrannus,tyranni,m;discipulus,discipuli,m;avus,avi,m;mundus,mundi,m;
+somnus,somni,m;taurus,tauri,m;agnus,agni,m;asinus,asini,m;cervus,cervi,m;ursus,ursi,m;rana,ranae,f;vacca,vaccae,f;piscis,piscis,m,i;deus,dei,m;magister,magistri,m;liber,libri,m;ager,agri,m;puer,pueri,m;vir,viri,m;Gallus,Galli,m;
+Romanus,Romani,m;Graecus,Graeci,m;Romulus,Romuli,m,sg;Remus,Remi,m,sg;Marcus,Marci,m,sg;Brutus,Bruti,m,sg;Neptunus,Neptuni,m,sg;
+Mercurius,Mercurii,m,sg;Augustus,Augusti,m,sg;
+templum,templi,n;bellum,belli,n;donum,doni,n;verbum,verbi,n;consilium,consilii,n;auxilium,auxilii,n;oppidum,oppidi,n;periculum,periculi,n;
+praemium,praemii,n;regnum,regni,n;scutum,scuti,n;signum,signi,n;telum,teli,n;forum,fori,n;caelum,caeli,n;imperium,imperii,n;officium,officii,n;
+proelium,proelii,n;studium,studii,n;vinum,vini,n;aurum,auri,n;fatum,fati,n;gaudium,gaudii,n;odium,odii,n;otium,otii,n;saxum,saxi,n;
+oraculum,oraculi,n;pilum,pili,n;tectum,tecti,n;castra,castrorum,n,pl;arma,armorum,n,pl;
+rex,regis,m;consul,consulis,m;miles,militis,m;homo,hominis,m;pater,patris,m;mater,matris,f;frater,fratris,m;soror,sororis,f;dux,ducis,m;
+lex,legis,f;pax,pacis,f;vox,vocis,f;lux,lucis,f;virtus,virtutis,f;civitas,civitatis,f;libertas,libertatis,f;veritas,veritatis,f;aetas,aetatis,f;
+tempestas,tempestatis,f;voluptas,voluptatis,f;urbs,urbis,f,i;mons,montis,m,i;pons,pontis,m,i;gens,gentis,f,i;mors,mortis,f,i;nox,noctis,f,i;
+pars,partis,f,i;ars,artis,f,i;civis,civis,m,i;hostis,hostis,m,i;navis,navis,f,i;ignis,ignis,m,i;finis,finis,m,i;avis,avis,f,i;ovis,ovis,f,i;
+mens,mentis,f,i;dens,dentis,m,i;fons,fontis,m,i;canis,canis,m;iuvenis,iuvenis,m;senex,senis,m;imperator,imperatoris,m;orator,oratoris,m;
+victor,victoris,m;amor,amoris,m;dolor,doloris,m;labor,laboris,m;timor,timoris,m;honor,honoris,m;clamor,clamoris,m;uxor,uxoris,f;
+mulier,mulieris,f;leo,leonis,m;legio,legionis,f;oratio,orationis,f;ratio,rationis,f;natio,nationis,f;regio,regionis,f;sermo,sermonis,m;
+virgo,virginis,f;ordo,ordinis,m;carmen,carminis,n;flumen,fluminis,n;nomen,nominis,n;lumen,luminis,n;corpus,corporis,n;tempus,temporis,n;
+genus,generis,n;opus,operis,n;vulnus,vulneris,n;litus,litoris,n;iter,itineris,n;caput,capitis,n;cor,cordis,n;mare,maris,n,i;animal,animalis,n,i;
+mos,moris,m;flos,floris,m;custos,custodis,m;pes,pedis,m;comes,comitis,m;eques,equitis,m;pedes,peditis,m;princeps,principis,m;sol,solis,m;
+sanguis,sanguinis,m;frigus,frigoris,n;scelus,sceleris,n;Caesar,Caesaris,m,sg;Cicero,Ciceronis,m,sg;Hannibal,Hannibalis,m,sg;
+Carthago,Carthaginis,f,sg;Venus,Veneris,f,sg;Iuppiter,Iovis,m,sg;Mars,Martis,m,sg;Apollo,Apollinis,m,sg;Hercules,Herculis,m,sg;
+Ulixes,Ulixis,m,sg;Achilles,Achillis,m,sg;Iuno,Iunonis,f,sg;Vulcanus,Vulcani,m,sg;
+manus,manus,f;exercitus,exercitus,m;senatus,senatus,m;impetus,impetus,m;metus,metus,m;fructus,fructus,m;portus,portus,m;equitatus,equitatus,m;
+adventus,adventus,m;magistratus,magistratus,m;arcus,arcus,m;currus,currus,m;spiritus,spiritus,m;casus,casus,m;usus,usus,m;versus,versus,m;
+res,rei,f;dies,diei,m;spes,spei,f;fides,fidei,f;acies,aciei,f;facies,faciei,f`;
+
+  const NOMS_IRR = [
+    ["deus, dei, m.", "m", "deus|deus|deum|dei|deo|deo", "dei/di/dii|dei/di/dii|deos|deorum/deum|deis/dis/diis|deis/dis/diis"],
+    ["domus, domus, f.", "f", "domus|domus|domum|domus|domui/domo|domo", "domus|domus|domus/domos|domuum/domorum|domibus|domibus"],
+    ["vis, -, f.", "f", "vis|vis|vim|—|—|vi", "vires|vires|vires|virium|viribus|viribus"],
+  ];
+
+  const ADJS = `bonus,bona,bonum;malus,mala,malum;magnus,magna,magnum;parvus,parva,parvum;multus,multa,multum;longus,longa,longum;
+altus,alta,altum;latus,lata,latum;clarus,clara,clarum;carus,cara,carum;novus,nova,novum;antiquus,antiqua,antiquum;laetus,laeta,laetum;
+validus,valida,validum;plenus,plena,plenum;beatus,beata,beatum;doctus,docta,doctum;iratus,irata,iratum;pius,pia,pium;primus,prima,primum;
+secundus,secunda,secundum;tertius,tertia,tertium;ultimus,ultima,ultimum;summus,summa,summum;medius,media,medium;Romanus,Romana,Romanum;
+Graecus,Graeca,Graecum;albus,alba,album;niger,nigra,nigrum;ruber,rubra,rubrum;pulcher,pulchra,pulchrum;aeger,aegra,aegrum;sacer,sacra,sacrum;
+liber,libera,liberum;miser,misera,miserum;tener,tenera,tenerum;asper,aspera,asperum;tuus,tua,tuum;suus,sua,suum;noster,nostra,nostrum;
+vester,vestra,vestrum;dignus,digna,dignum;certus,certa,certum;firmus,firma,firmum;superbus,superba,superbum;timidus,timida,timidum;
+cupidus,cupida,cupidum;avarus,avara,avarum;caecus,caeca,caecum;ferus,fera,ferum;vastus,vasta,vastum;fessus,fessa,fessum;
+maximus,maxima,maximum;minimus,minima,minimum;optimus,optima,optimum;pessimus,pessima,pessimum;plurimus,plurima,plurimum;
+ceterus,cetera,ceterum;dexter,dextra,dextrum;sinister,sinistra,sinistrum;iustus,iusta,iustum;sanctus,sancta,sanctum;
+fortis,forte;omnis,omne;brevis,breve;gravis,grave;levis,leve;facilis,facile;difficilis,difficile;dulcis,dulce;tristis,triste;nobilis,nobile;
+utilis,utile;turpis,turpe;crudelis,crudele;fidelis,fidele;similis,simile;communis,commune;mirabilis,mirabile;humilis,humile;
+acer,acris,acre;celer,celeris,celere;ingens,ingentis;potens,potentis;prudens,prudentis;sapiens,sapientis;felix,felicis;audax,audacis;
+ferox,ferocis;velox,velocis;atrox,atrocis;vetus,veteris,-i;pauper,pauperis,-i;dives,divitis,-i`;
+
+  const VERBES = `amo,amare,amavi,amatum;laudo,laudare,laudavi,laudatum;voco,vocare,vocavi,vocatum;porto,portare,portavi,portatum;
+pugno,pugnare,pugnavi,pugnatum;laboro,laborare,laboravi,laboratum;habito,habitare,habitavi,habitatum;ambulo,ambulare,ambulavi,ambulatum;
+specto,spectare,spectavi,spectatum;paro,parare,paravi,paratum;oro,orare,oravi,oratum;narro,narrare,narravi,narratum;clamo,clamare,clamavi,clamatum;
+servo,servare,servavi,servatum;libero,liberare,liberavi,liberatum;neco,necare,necavi,necatum;navigo,navigare,navigavi,navigatum;
+nuntio,nuntiare,nuntiavi,nuntiatum;occupo,occupare,occupavi,occupatum;oppugno,oppugnare,oppugnavi,oppugnatum;supero,superare,superavi,superatum;
+vulnero,vulnerare,vulneravi,vulneratum;appello,appellare,appellavi,appellatum;aedifico,aedificare,aedificavi,aedificatum;cogito,cogitare,cogitavi,cogitatum;
+curo,curare,curavi,curatum;desidero,desiderare,desideravi,desideratum;erro,errare,erravi,erratum;exspecto,exspectare,exspectavi,exspectatum;
+festino,festinare,festinavi,festinatum;impero,imperare,imperavi,imperatum;iuvo,iuvare,iuvi,iutum;lavo,lavare,lavi,lautum;muto,mutare,mutavi,mutatum;
+nato,natare,natavi,natatum;puto,putare,putavi,putatum;rogo,rogare,rogavi,rogatum;salto,saltare,saltavi,saltatum;saluto,salutare,salutavi,salutatum;
+sto,stare,steti,statum;do,dare,dedi,datum;tempto,temptare,temptavi,temptatum;vasto,vastare,vastavi,vastatum;vito,vitare,vitavi,vitatum;
+creo,creare,creavi,creatum;dono,donare,donavi,donatum;regno,regnare,regnavi,regnatum;dubito,dubitare,dubitavi,dubitatum;canto,cantare,cantavi,cantatum;
+celo,celare,celavi,celatum;fugo,fugare,fugavi,fugatum;lacrimo,lacrimare,lacrimavi,lacrimatum;probo,probare,probavi,probatum;
+moneo,monere,monui,monitum;habeo,habere,habui,habitum;video,videre,vidi,visum;timeo,timere,timui,-;teneo,tenere,tenui,tentum;
+doceo,docere,docui,doctum;deleo,delere,delevi,deletum;terreo,terrere,terrui,territum;maneo,manere,mansi,mansum;respondeo,respondere,respondi,responsum;
+rideo,ridere,risi,risum;sedeo,sedere,sedi,sessum;debeo,debere,debui,debitum;iubeo,iubere,iussi,iussum;moveo,movere,movi,motum;
+placeo,placere,placui,placitum;taceo,tacere,tacui,tacitum;valeo,valere,valui,-;iaceo,iacere,iacui,-;noceo,nocere,nocui,nocitum;pareo,parere,parui,-;
+persuadeo,persuadere,persuasi,persuasum;prohibeo,prohibere,prohibui,prohibitum;studeo,studere,studui,-;possideo,possidere,possedi,possessum;
+praebeo,praebere,praebui,praebitum;caveo,cavere,cavi,cautum;fleo,flere,flevi,fletum;impleo,implere,implevi,impletum;augeo,augere,auxi,auctum;
+ardeo,ardere,arsi,arsum;lugeo,lugere,luxi,-;
+lego,legere,legi,lectum;dico,dicere,dixi,dictum;duco,ducere,duxi,ductum;mitto,mittere,misi,missum;scribo,scribere,scripsi,scriptum;
+vinco,vincere,vici,victum;rego,regere,rexi,rectum;pono,ponere,posui,positum;curro,currere,cucurri,cursum;ago,agere,egi,actum;
+peto,petere,petivi,petitum;quaero,quaerere,quaesivi,quaesitum;relinquo,relinquere,reliqui,relictum;vivo,vivere,vixi,victum;bibo,bibere,bibi,-;
+cado,cadere,cecidi,casum;caedo,caedere,cecidi,caesum;cano,canere,cecini,cantum;cedo,cedere,cessi,cessum;claudo,claudere,clausi,clausum;
+cognosco,cognoscere,cognovi,cognitum;colo,colere,colui,cultum;condo,condere,condidi,conditum;constituo,constituere,constitui,constitutum;
+credo,credere,credidi,creditum;defendo,defendere,defendi,defensum;disco,discere,didici,-;emo,emere,emi,emptum;gero,gerere,gessi,gestum;
+intellego,intellegere,intellexi,intellectum;ludo,ludere,lusi,lusum;metuo,metuere,metui,-;occido,occidere,occidi,occisum;
+ostendo,ostendere,ostendi,ostentum;pello,pellere,pepuli,pulsum;reddo,reddere,reddidi,redditum;solvo,solvere,solvi,solutum;
+surgo,surgere,surrexi,surrectum;tango,tangere,tetigi,tactum;tego,tegere,texi,tectum;tollo,tollere,sustuli,sublatum;trado,tradere,tradidi,traditum;
+vendo,vendere,vendidi,venditum;verto,vertere,verti,versum;diligo,diligere,dilexi,dilectum;consumo,consumere,consumpsi,consumptum;
+sumo,sumere,sumpsi,sumptum;frango,frangere,fregi,fractum;iungo,iungere,iunxi,iunctum;cresco,crescere,crevi,cretum;promitto,promittere,promisi,promissum;
+amitto,amittere,amisi,amissum;dimitto,dimittere,dimisi,dimissum;committo,committere,commisi,commissum;incendo,incendere,incendi,incensum;
+ascendo,ascendere,ascendi,ascensum;descendo,descendere,descendi,descensum;contendo,contendere,contendi,contentum;occurro,occurrere,occurri,occursum;
+accurro,accurrere,accurri,accursum;discedo,discedere,discessi,discessum;excedo,excedere,excessi,excessum;procedo,procedere,processi,processum;
+deduco,deducere,deduxi,deductum;educo,educere,eduxi,eductum;traho,trahere,traxi,tractum;veho,vehere,vexi,vectum;
+capio,capere,cepi,captum;facio,facere,feci,factum;fugio,fugere,fugi,fugitum;iacio,iacere,ieci,iactum;accipio,accipere,accepi,acceptum;
+recipio,recipere,recepi,receptum;incipio,incipere,incepi,inceptum;conspicio,conspicere,conspexi,conspectum;aspicio,aspicere,aspexi,aspectum;
+respicio,respicere,respexi,respectum;rapio,rapere,rapui,raptum;cupio,cupere,cupivi,cupitum;interficio,interficere,interfeci,interfectum;
+efficio,efficere,effeci,effectum;conficio,conficere,confeci,confectum;perficio,perficere,perfeci,perfectum;pario,parere,peperi,partum;
+audio,audire,audivi,auditum;venio,venire,veni,ventum;dormio,dormire,dormivi,dormitum;invenio,invenire,inveni,inventum;scio,scire,scivi,scitum;
+nescio,nescire,nescivi,nescitum;punio,punire,punivi,punitum;munio,munire,munivi,munitum;aperio,aperire,aperui,apertum;sentio,sentire,sensi,sensum;
+servio,servire,servivi,servitum;custodio,custodire,custodivi,custoditum;finio,finire,finivi,finitum;impedio,impedire,impedivi,impeditum;
+convenio,convenire,conveni,conventum;pervenio,pervenire,perveni,perventum;advenio,advenire,adveni,adventum;reperio,reperire,repperi,repertum;
+vestio,vestire,vestivi,vestitum;
+hortor,hortari,hortatus;conor,conari,conatus;miror,mirari,miratus;arbitror,arbitrari,arbitratus;vereor,vereri,veritus;polliceor,polliceri,pollicitus;
+sequor,sequi,secutus;loquor,loqui,locutus;proficiscor,proficisci,profectus;utor,uti,usus;nascor,nasci,natus;patior,pati,passus;
+morior,mori,mortuus;orior,oriri,ortus;mentior,mentiri,mentitus`;
+
+  const IRR = {
+    sum: ["sum, esse, fui", { "présent": "sum es est sumus estis sunt", "imparfait": "eram eras erat eramus eratis erant",
+      "futur": "ero eris erit erimus eritis erunt", "subjonctif présent": "sim sis sit simus sitis sint", "subjonctif imparfait": "essem esses esset essemus essetis essent", pf: "fu", inf: "esse", imper: "es este" }],
+    possum: ["possum, posse, potui", { "présent": "possum potes potest possumus potestis possunt", "imparfait": "poteram poteras poterat poteramus poteratis poterant",
+      "futur": "potero poteris poterit poterimus poteritis poterunt", "subjonctif présent": "possim possis possit possimus possitis possint", "subjonctif imparfait": "possem posses posset possemus possetis possent", pf: "potu", inf: "posse" }],
+    eo: ["eo, ire, ii (ivi), itum", { "présent": "eo is it imus itis eunt", "imparfait": "ibam ibas ibat ibamus ibatis ibant",
+      "futur": "ibo ibis ibit ibimus ibitis ibunt", "subjonctif présent": "eam eas eat eamus eatis eant", "subjonctif imparfait": "irem ires iret iremus iretis irent", "parfait": "ii isti iit iimus istis ierunt", pf: "i", pf2: "iv", inf: "ire", imper: "i ite" }],
+    fero: ["fero, ferre, tuli, latum", { "présent": "fero fers fert ferimus fertis ferunt", "imparfait": "ferebam ferebas ferebat ferebamus ferebatis ferebant",
+      "futur": "feram feres feret feremus feretis ferent", "subjonctif présent": "feram feras ferat feramus feratis ferant", "subjonctif imparfait": "ferrem ferres ferret ferremus ferretis ferrent", "présent passif": "feror ferris fertur ferimur ferimini feruntur", pf: "tul", inf: "ferre", imper: "fer ferte", sup: "latum" }],
+    volo: ["volo, velle, volui", { "présent": "volo vis vult volumus vultis volunt", "imparfait": "volebam volebas volebat volebamus volebatis volebant",
+      "futur": "volam voles volet volemus voletis volent", "subjonctif présent": "velim velis velit velimus velitis velint", "subjonctif imparfait": "vellem velles vellet vellemus velletis vellent", pf: "volu", inf: "velle" }],
+    nolo: ["nolo, nolle, nolui", { "présent": "nolo – – nolumus – nolunt", "imparfait": "nolebam nolebas nolebat nolebamus nolebatis nolebant",
+      "futur": "nolam noles nolet nolemus noletis nolent", "subjonctif présent": "nolim nolis nolit nolimus nolitis nolint", "subjonctif imparfait": "nollem nolles nollet nollemus nolletis nollent", pf: "nolu", inf: "nolle", imper: "noli nolite" }],
+  };
+  const COMPOSES = [
+    ["sum", [["ad", "adfu"], ["ab", "afu"], ["de", "defu"], ["prae", "praefu"], ["inter", "interfu"]]],
+    ["eo", [["ab", null], ["ad", null], ["ex", null], ["in", null], ["red", null], ["trans", null], ["per", null], ["praeter", null], ["sub", null], ["inter", null], ["ob", null]]],
+    ["fero", [["af", "attul"], ["au", "abstul"], ["con", "contul"], ["de", "detul"], ["ef", "extul"], ["in", "intul"], ["of", "obtul"], ["re", "rettul"], ["trans", "transtul"]]],
+  ];
+
+  const PRONOMS = [
+    ["is, ea, id", { m: ["is|—|eum|eius|ei|eo", "ei/ii|—|eos|eorum|eis/iis|eis/iis"], f: ["ea|—|eam|eius|ei|ea", "eae|—|eas|earum|eis/iis|eis/iis"],
+                     n: ["id|—|id|eius|ei|eo", "ea|—|ea|eorum|eis/iis|eis/iis"] }],
+    ["hic, haec, hoc", { m: ["hic|—|hunc|huius|huic|hoc", "hi|—|hos|horum|his|his"], f: ["haec|—|hanc|huius|huic|hac", "hae|—|has|harum|his|his"],
+                         n: ["hoc|—|hoc|huius|huic|hoc", "haec|—|haec|horum|his|his"] }],
+    ["qui, quae, quod", { m: ["qui|—|quem|cuius|cui|quo", "qui|—|quos|quorum|quibus|quibus"], f: ["quae|—|quam|cuius|cui|qua", "quae|—|quas|quarum|quibus|quibus"],
+                          n: ["quod|—|quod|cuius|cui|quo", "quae|—|quae|quorum|quibus|quibus"] }],
+    ["quis, quid", { m: ["quis|—|quem|cuius|cui|quo", null], n: ["quid|—|quid|cuius|cui|quo", null] }],
+    ["ego (je, moi)", { x: ["ego|—|me|mei|mihi|me", null] }],
+    ["nos (nous)", { x: [null, "nos|—|nos|nostri/nostrum|nobis|nobis"] }],
+    ["tu (tu, toi)", { x: ["tu|tu|te|tui|tibi|te", null] }],
+    ["vos (vous)", { x: [null, "vos|vos|vos|vestri/vestrum|vobis|vobis"] }],
+    ["se (pronom réfléchi)", { x: ["—|—|se/sese|sui|sibi|se/sese", null] }],
+    ["duo, duae, duo", { m: [null, "duo|—|duos/duo|duorum|duobus|duobus"], f: [null, "duae|—|duas|duarum|duabus|duabus"], n: [null, "duo|—|duo|duorum|duobus|duobus"] }],
+    ["tres, tria", { m: [null, "tres|—|tres|trium|tribus|tribus"], f: [null, "tres|—|tres|trium|tribus|tribus"], n: [null, "tria|—|tria|trium|tribus|tribus"] }],
+    ["nihil (rien)", { n: ["nihil|—|nihil|—|—|—", null] }],
+  ];
+  const PRONOMINAUX = [["ille", "illa", "illud", "ill"], ["iste", "ista", "istud", "ist"], ["ipse", "ipsa", "ipsum", "ips"], ["unus", "una", "unum", "un"],
+    ["solus", "sola", "solum", "sol"], ["totus", "tota", "totum", "tot"], ["nullus", "nulla", "nullum", "null"], ["ullus", "ulla", "ullum", "ull"],
+    ["alter", "altera", "alterum", "alter"], ["alius", "alia", "aliud", "ali"]];
+
+  const PREP = { ad: "acc", ante: "acc", apud: "acc", circum: "acc", contra: "acc", inter: "acc", ob: "acc", per: "acc", post: "acc", prope: "acc",
+    propter: "acc", trans: "acc", adversus: "acc", extra: "acc", intra: "acc", iuxta: "acc", praeter: "acc", supra: "acc", ultra: "acc", erga: "acc",
+    a: "abl", ab: "abl", abs: "abl", de: "abl", e: "abl", ex: "abl", pro: "abl", prae: "abl", sine: "abl", coram: "abl",
+    in: "acc abl", sub: "acc abl", super: "acc abl" };
+  const INV = { et: "conjonction (et)", atque: "conjonction (et)", ac: "conjonction (et)", sed: "conjonction (mais)", nec: "conjonction (et ne… pas)",
+    neque: "conjonction (et ne… pas)", aut: "conjonction (ou)", vel: "conjonction (ou)", nam: "conjonction (car)", enim: "conjonction (en effet)",
+    autem: "conjonction (mais, or)", igitur: "conjonction (donc)", ergo: "conjonction (donc)", itaque: "conjonction (c'est pourquoi)",
+    tamen: "adverbe (cependant)", quia: "conjonction (parce que)", quoniam: "conjonction (puisque)", quod: "conjonction (parce que)",
+    cum: "préposition (+ abl.) ou conjonction (quand, comme)", ubi: "adverbe/conjonction (où, quand)", si: "conjonction (si)", nisi: "conjonction (si… ne… pas)",
+    dum: "conjonction (pendant que)", ut: "conjonction (que, pour que, comme)", ne: "conjonction (pour que… ne… pas)", postquam: "conjonction (après que)",
+    antequam: "conjonction (avant que)", priusquam: "conjonction (avant que)", quamquam: "conjonction (bien que)", etsi: "conjonction (même si)",
+    at: "conjonction (mais)", sicut: "adverbe (comme)", velut: "adverbe (comme)", etiam: "adverbe (aussi, même)", quoque: "adverbe (aussi)",
+    non: "adverbe (ne… pas)", iam: "adverbe (déjà)", nunc: "adverbe (maintenant)", tum: "adverbe (alors)", tunc: "adverbe (alors)", semper: "adverbe (toujours)",
+    numquam: "adverbe (jamais)", nunquam: "adverbe (jamais)", saepe: "adverbe (souvent)", hic: "adverbe (ici)", ibi: "adverbe (là)", ita: "adverbe (ainsi)",
+    sic: "adverbe (ainsi)", statim: "adverbe (aussitôt)", mox: "adverbe (bientôt)", diu: "adverbe (longtemps)", valde: "adverbe (beaucoup)",
+    bene: "adverbe (bien)", male: "adverbe (mal)", magis: "adverbe (plus)", maxime: "adverbe (le plus)", tandem: "adverbe (enfin)", deinde: "adverbe (ensuite)",
+    postea: "adverbe (ensuite)", olim: "adverbe (autrefois)", cur: "adverbe (pourquoi)", quomodo: "adverbe (comment)", procul: "adverbe (loin)",
+    simul: "adverbe (en même temps)", interea: "adverbe (pendant ce temps)", iterum: "adverbe (de nouveau)", rursus: "adverbe (de nouveau)",
+    frustra: "adverbe (en vain)", subito: "adverbe (soudain)", cras: "adverbe (demain)", heri: "adverbe (hier)", hodie: "adverbe (aujourd'hui)",
+    nondum: "adverbe (pas encore)", vix: "adverbe (à peine)", modo: "adverbe (seulement)", solum: "adverbe (seulement)", tantum: "adverbe (seulement)",
+    quam: "adverbe (que, combien)", quidem: "adverbe (certes)", num: "adverbe interrogatif", nonne: "adverbe interrogatif", unde: "adverbe (d'où)",
+    huc: "adverbe (ici)", illuc: "adverbe (là-bas)", ubique: "adverbe (partout)", undique: "adverbe (de toutes parts)", usque: "adverbe (jusqu'à)",
+    tam: "adverbe (si, tant)", tot: "adjectif invariable (tant de)", ecce: "interjection (voici)", o: "interjection (ô)", heu: "interjection (hélas)",
+    eheu: "interjection (hélas)", certe: "adverbe (certainement)", fortasse: "adverbe (peut-être)", paene: "adverbe (presque)", satis: "adverbe (assez)",
+    nimis: "adverbe (trop)", primum: "adverbe (d'abord)", primo: "adverbe (d'abord)", denique: "adverbe (enfin)", item: "adverbe (de même)",
+    domi: "adverbe (à la maison)", quattuor: "nombre (quatre)", quinque: "nombre (cinq)", sex: "nombre (six)", septem: "nombre (sept)", octo: "nombre (huit)",
+    novem: "nombre (neuf)", fortiter: "adverbe (courageusement)", celeriter: "adverbe (rapidement)", acriter: "adverbe (vivement)",
+    diligenter: "adverbe (avec soin)", libenter: "adverbe (volontiers)", feliciter: "adverbe (heureusement)", magnopere: "adverbe (beaucoup)",
+    prudenter: "adverbe (prudemment)", audacter: "adverbe (audacieusement)", graviter: "adverbe (gravement)", breviter: "adverbe (brièvement)",
+    longe: "adverbe (loin)", late: "adverbe (au loin)", nusquam: "adverbe (nulle part)", aliquando: "adverbe (un jour)", quando: "adverbe (quand ?)",
+    quare: "adverbe (c'est pourquoi ; pourquoi ?)", inde: "adverbe (de là)", tamquam: "adverbe (comme)", quasi: "adverbe (comme si)", decem: "nombre (dix)", centum: "nombre (cent)", mille: "nombre (mille)", minime: "adverbe (pas du tout)", immo: "adverbe (bien plus)" };
+
+  /* ---------- Construction de l'index ---------- */
+  const decoupe = (s) => s.split(";").map((x) => x.trim()).filter(Boolean);
+  for (const e of decoupe(NOMS)) { const [n, g, ge, fl] = e.split(","); indexerNom(paradigmeNom(n, g, ge, fl || "")); }
+  for (const [l, ge, sg, pl] of NOMS_IRR) indexerNom(paradigmeExplicite(l, ge, sg, pl));
+  for (const e of decoupe(ADJS)) { const p = e.split(","); const fl = p[p.length - 1] === "-i" ? p.pop() : ""; indexerAdj(paradigmeAdj(p.join(","), fl)); }
+  indexerAdj(paradigmeAdj("meus,mea,meum", "mi"));
+  for (const e of decoupe(VERBES)) indexerVerbe(paradigmeVerbe(e));
+  for (const [cle, [lemme, d]] of Object.entries(IRR)) indexerVerbe(paradigmeIrregulier(lemme, d));
+  for (const [base, liste] of COMPOSES) {
+    const [lemme, d] = IRR[base];
+    for (const [pre, pf] of liste) {
+      const dd = Object.assign({}, d); delete dd.imper;
+      if (base === "eo") dd["parfait"] = "ii isti iit iimus istis ierunt";
+      indexerVerbe(paradigmeIrregulier(`${pre}${lemme.split(",")[0]} (composé de ${base})`, dd, pre, pf));
+    }
+  }
+  for (const [l, g] of PRONOMS) indexerAdj(pronomExplicite(l, g));
+  for (const [m, f, n, r] of PRONOMINAUX) indexerAdj(paradigmePronominal(m, f, n, r));
+  for (const [p, c] of Object.entries(PREP))
+    ajouter(p, { k: "inv", txt: `préposition (+ ${c.split(" ").map((x) => x === "acc" ? "acc." : "abl.").join(" ou ")})`, lemme: p, regit: c.split(" ") });
+  for (const [m, t] of Object.entries(INV)) ajouter(m, { k: "inv", txt: t, lemme: m });
+
+  /* ---------- Hypothèses d'après la terminaison (mots absents du lexique) ---------- */
+  const REGLES = [["arum", ["gen"]], ["orum", ["gen"]], ["ibus", ["dat", "abl"]], ["ebus", ["dat", "abl"]], ["uum", ["gen"]],
+    ["erunt", ["verbe"]], ["istis", ["verbe"]], ["isti", ["verbe"]], ["ntur", ["verbe"]], ["isse", ["inf"]], ["are", ["inf"]], ["ire", ["inf"]],
+    ["ere", ["inf", "abl"]], ["nt", ["verbe"]], ["mus", ["verbe"]], ["tis", ["verbe"]], ["tur", ["verbe"]], ["am", ["acc"]], ["em", ["acc"]],
+    ["um", ["acc", "nom", "gen"]], ["as", ["acc"]], ["os", ["acc"]], ["es", ["nom", "acc"]], ["ae", ["gen", "dat", "nom"]],
+    ["is", ["gen", "dat", "abl", "nom"]], ["us", ["nom"]], ["a", ["nom", "acc", "abl"]], ["o", ["dat", "abl", "verbe"]], ["i", ["gen", "dat", "nom"]],
+    ["u", ["abl"]], ["e", ["abl"]], ["t", ["verbe"]], ["x", ["nom"]], ["r", ["nom"]], ["s", ["nom"]]];
+  function deviner(k) {
+    const r = REGLES.find(([fin]) => k.endsWith(fin) && k.length > fin.length);
+    if (!r) return [];
+    return r[1].map((c) => ({ k: c, txt: `${c === "verbe" ? "verbe conjugué" : c === "inf" ? "infinitif" : NOM_CAS[c]} (d'après la terminaison -${r[0]})`, lemme: "?" }));
+  }
+
+  /* ---------- Analyse ---------- */
+  const ORDRE = ["verbe", "inf", "nom", "voc", "acc", "gen", "dat", "abl", "inv"];
+  function analyserMot(mot) {
+    const k = norm(mot);
+    let l = index.get(k), encl = "";
+    if (!l) for (const e of ["que", "ne", "ue"])
+      if (k.length > e.length + 1 && k.endsWith(e) && index.get(k.slice(0, -e.length))) { l = index.get(k.slice(0, -e.length)); encl = e === "ue" ? "ve" : e; break; }
+    if (l) return { hyps: l.slice(), inconnu: false, encl };
+    return { hyps: deviner(k), inconnu: true, encl: "" };
+  }
+  function analyserPhrase(mots, ponct) {
+    const res = mots.map(analyserMot);
+    const exclam = ponct.some((p) => /!/.test((p.avant || "") + (p.apres || "")));
+    res.forEach((r, i) => {
+      const p = ponct[i] || { avant: "", apres: "" };
+      const indice = /[,!]/.test(p.apres) || /,/.test(p.avant) || (i > 0 && norm(mots[i - 1]) === "o");
+      if (!indice) r.hyps = r.hyps.filter((h) => h.k !== "voc" || !r.hyps.some((n) => n.k === "nom" && n.lemme === h.lemme));
+      if (!indice && !exclam) r.hyps = r.hyps.filter((h) => !h.txt.startsWith("impératif"));
+    });
+    res.forEach((r, i) => {
+      if (!r.hyps.length || !r.hyps.every((h) => h.regit)) return;
+      const G = new Set(r.hyps.flatMap((h) => h.regit));
+      for (let j = i + 1; j <= i + 3 && j < res.length; j++) {
+        const ok = res[j].hyps.filter((h) => G.has(h.k));
+        if (!ok.length) break;
+        res[j].hyps = ok; res[j].prep = mots[i];
+      }
+    });
+    return res.map((r) => {
+      const details = {};
+      for (const h of r.hyps) (details[h.k] = details[h.k] || []).push(h.lemme === "?" ? h.txt : `${h.txt} – ${h.lemme}`);
+      return { keys: ORDRE.filter((k) => details[k]), details, inconnu: r.inconnu, encl: r.encl, prep: r.prep || "" };
+    });
+  }
+
+  return { CAS, NOM_CAS, PERS, norm, analyserMot, analyserPhrase, paradigmeNom, paradigmeAdj, paradigmePronominal, pronomExplicite,
+           paradigmeVerbe, paradigmeIrregulier, IRR, PRONOMS, joindre, tailleIndex: () => index.size };
+})();
+</script>
+
+<!-- ===================== Interface ===================== -->
+<script>
+const MESSAGE_IA = "Je suis une IA et je ne sais pas déterminer avec certitude le cas de ce mot. Appelle ton professeur, qui choisira le bon cas.";
+
+const CASES = ["nom", "voc", "acc", "gen", "dat", "abl"];
+const NOM_LONG = { nom: "nominatif", voc: "vocatif", acc: "accusatif", gen: "génitif", dat: "datif", abl: "ablatif",
+                   inv: "mot invariable", inf: "infinitif", verbe: "verbe conjugué" };
+const ABR = { nom: "N", voc: "Voc", acc: "Acc", gen: "G", dat: "D", abl: "Abl", inv: "inv.", inf: "inf.", verbe: "verbe" };
+const AU = { nom: "au nominatif", voc: "au vocatif", acc: "à l'accusatif", dat: "au datif", abl: "à l'ablatif", gen: "au génitif" };
+const COULEUR = { nom: "rouge", voc: "jaune", acc: "bleu", dat: "vert", abl: "rose", gen: "orange" };
+const EPITHETE = "épithète (s'accorde avec un nom)";
+const FONCTIONS = {
+  nom: ["sujet", "attribut du sujet", EPITHETE, "apposition"],
+  voc: ["apostrophe (on interpelle quelqu'un)"],
+  acc: ["COD", "sujet d'une proposition infinitive", "complément d'une préposition", EPITHETE, "attribut du COD", "complément circonstanciel (durée, lieu)"],
+  dat: ["complément d'attribution (COI)", "complément d'intérêt (pour…)", "datif de possession", EPITHETE],
+  abl: ["complément circonstanciel de moyen", "complément circonstanciel de manière", "complément circonstanciel de lieu",
+        "complément circonstanciel de temps", "complément circonstanciel de cause", "complément d'une préposition", "complément d'agent", EPITHETE],
+  gen: ["complément du nom", EPITHETE, "complément de l'adjectif"],
+};
+const ABR_F = { "sujet": "S", "attribut du sujet": "attr.", [EPITHETE]: "épith.", "apposition": "appos.", "apostrophe (on interpelle quelqu'un)": "apost.",
+  "COD": "COD", "sujet d'une proposition infinitive": "S inf.", "complément d'une préposition": "prép.", "attribut du COD": "attr. COD",
+  "complément circonstanciel (durée, lieu)": "CC", "complément d'attribution (COI)": "COI", "complément d'intérêt (pour…)": "C. int.",
+  "datif de possession": "poss.", "complément circonstanciel de moyen": "CC moyen", "complément circonstanciel de manière": "CC manière",
+  "complément circonstanciel de lieu": "CC lieu", "complément circonstanciel de temps": "CC temps", "complément circonstanciel de cause": "CC cause",
+  "complément d'agent": "agent", "complément du nom": "CdN", "complément de l'adjectif": "C. adj." };
+const NOMBRES = ["singulier", "pluriel"];
+const GENRES = ["masculin", "féminin", "neutre", "(pas un nom)"];
+const TM_TOUS = ["présent de l'indicatif", "imparfait de l'indicatif", "futur de l'indicatif", "parfait de l'indicatif", "plus-que-parfait de l'indicatif",
+  "futur antérieur de l'indicatif", "présent du subjonctif", "imparfait du subjonctif", "parfait du subjonctif", "plus-que-parfait du subjonctif",
+  "présent de l'impératif"];
+const VOIX = ["active", "passive"];
+const PERSONNES = ["P1 (je)", "P2 (tu)", "P3 (il, elle)", "P4 (nous)", "P5 (vous)", "P6 (ils, elles)"];
+const PARCOURS = { balise: "parcours balisé", trace: "parcours tracé", horspiste: "parcours hors piste" };
+
+const pastille = (k) => `<span class="pastille k-${k}">${NOM_LONG[k]}</span>`;
+const lienOutil = (o, t) => `<button class="sec petit" data-outil="${o}">📋 ${t}</button>`;
+const balise = () => state.parcours === "balise";
+const horsPiste = () => state.parcours === "horspiste";
+
+const ETAPES = [
+  { id: "verbe", num: "1", titre: "Le verbe conjugué",
+    consigne: () => balise()
+      ? "Le ou les <strong>verbes conjugués</strong> sont encadrés en rouge. Pour chacun, choisis le temps et le mode, la voix et la personne."
+      : "Trouve le ou les <strong>verbes conjugués</strong> de la phrase et clique dessus : ils s'encadrent en rouge. Pour chacun, choisis ensuite le temps et le mode, la voix et la personne.",
+    indice: () => "En latin, le verbe conjugué est le plus souvent placé <strong>à la fin de la phrase</strong> (ou de la proposition).<div class=\"row\">"
+      + lienOutil("conjugaisons", "Ouvrir les tableaux de conjugaison") + "</div>" },
+  { id: "nom", num: "2a", titre: "Le nominatif", cas: "nom",
+    indice: () => "Nominatif (rouge) : sg. -a, -us, -er, -um (neutre), -x, -s… ; pl. -ae, -i, -a, -es, -us. Le sujet s'accorde avec le verbe : verbe en -t → sujet au singulier ; en -nt → au pluriel. Avec le verbe être (est, sunt…), le second nominatif est attribut. Vocatif (jaune) : on interpelle quelqu'un (ô…), souvent entre virgules." },
+  { id: "acc", num: "2b", titre: "L'accusatif", cas: "acc",
+    indice: () => "Accusatif (bleu) : sg. -am, -um, -em, -us (neutre) ; pl. -as, -os, -es, -a (neutre). C'est le plus souvent le COD (« sujet + verbe + qui ? quoi ? »). Après ad, in, per, ante, post, trans… c'est le complément de la préposition. Après dicit, putat, scit, videt…, un accusatif peut être le sujet d'une proposition infinitive." },
+  { id: "dat", num: "2c", titre: "Le datif", cas: "dat",
+    indice: () => "Datif (vert) : sg. -ae, -o, -i, -ui, -ei ; pl. -is, -ibus, -ebus. Il se traduit souvent par « à… » ou « pour… » (complément d'attribution). Avec le verbe être : Mihi est liber, « j'ai un livre » (datif de possession)." },
+  { id: "abl", num: "2d", titre: "L'ablatif", cas: "abl",
+    indice: () => "Ablatif (rose) : sg. -a, -o, -e, -i, -u ; pl. -is, -ibus, -ebus. Sans préposition : moyen (« avec, grâce à »), manière, temps (« à, pendant »), cause. Après a/ab, e/ex, cum, de, sine, pro, in (lieu où l'on est)… : complément de la préposition. Avec un verbe passif, a/ab + ablatif = complément d'agent." },
+  { id: "gen", num: "2e", titre: "Le génitif", cas: "gen",
+    indice: () => "Génitif (orange) : sg. -ae, -i, -is, -us, -ei ; pl. -arum, -orum, -um, -ium, -uum, -erum. Il complète en général un nom et se traduit par « de… » : domus patris, « la maison du père »." },
+  { id: "vocab", num: "3", titre: "Le vocabulaire",
+    consigne: () => "Pour chaque mot, écris sa forme du dictionnaire, son <strong>genre</strong> (pour les noms) et son sens. Le bouton 🔎 ouvre le Gaffiot à côté de ton travail.",
+    indice: () => "Le dictionnaire classe les noms au nominatif singulier (puellam → puella), les adjectifs au masculin singulier (bonam → bonus) et les verbes au présent P1 (amat → amo, videt → video). Le genre du nom est indiqué juste après le génitif : puella, ae, <strong>f.</strong> (féminin) ; dominus, i, <strong>m.</strong> ; templum, i, <strong>n.</strong>" },
+  { id: "trad", num: "4", titre: "La traduction",
+    consigne: () => "Écris d'abord une traduction mot à mot, puis une traduction en bon français.",
+    indice: () => "Pour le mot à mot, suis l'ordre : sujet → verbe → COD → compléments. Relis ensuite ta phrase française : elle doit être correcte et naturelle. Vérifie le temps du verbe (présent, imparfait, parfait → passé composé…)." },
+];
+ETAPES.filter((e) => e.cas).forEach((e) => {
+  e.consigne = () => {
+    const k = e.cas;
+    if (balise()) return `Les mots ${AU[k]} sont déjà colorés en ${COULEUR[k]} ${pastille(k)}${k === "nom" ? " (et le vocatif en jaune)" : ""}. Pour chacun, indique sa <strong>fonction</strong> et son <strong>nombre</strong>.`;
+    return `Clique sur les mots ${AU[k]} : ils se colorent en ${COULEUR[k]} ${pastille(k)}. Puis indique pour chacun sa <strong>fonction</strong> et son <strong>nombre</strong>. S'il n'y en a pas, coche la case en dessous.`
+      + (k === "nom" ? " Pour un mot qui interpelle quelqu'un, coche d'abord la case « vocatif »." : "");
+  };
+});
+const nomEtape = (i = state.etape) => (horsPiste() ? "Hors piste" : `${ETAPES[i].num}. ${ETAPES[i].titre}`);
+const CLE = "aideTraductionLatine.v5";
+
+/* ===================== État ===================== */
+let state = nouvelEtat();
+const ui = { palette: null, ouvert: null, tic: 0, modeVoc: false, modeInf: false, bulle: null };
+function nouvelEtat() {
+  return { nom: "", classe: "", date: new Date().toISOString().slice(0, 10), texte: "",
+           parcours: "trace", clignoter: false, phrases: [], cur: 0, etape: 0, aides: [] };
+}
+const RE_MOT = /[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]+/g;
+function nouvellePhrase(texte) {
+  const mots = [], ponct = [];
+  let m, dernier = 0;
+  RE_MOT.lastIndex = 0;
+  while ((m = RE_MOT.exec(texte))) {
+    const entre = texte.slice(dernier, m.index);
+    if (ponct.length) ponct[ponct.length - 1].apres = entre.trim();
+    mots.push(m[0]); ponct.push({ avant: entre.trim(), apres: "" });
+    dernier = m.index + m[0].length;
+  }
+  if (ponct.length) ponct[ponct.length - 1].apres = texte.slice(dernier).trim();
+  return { texte, mots, ponct, marque: {}, fonction: {}, nombre: {}, genre: {}, aucun: {}, analyse: {}, optionsTM: {},
+           sujetInclus: false, pronom: "", dico: {}, sens: {}, motamot: "", trad: "", auto: null, choix: {}, balise: false };
+}
+function sauver() { if (state.phrases[state.cur]) state.phrases[state.cur].parcours = state.parcours; try { localStorage.setItem(CLE, JSON.stringify(state)); } catch (e) {} }
+function charger() {
+  try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && Array.isArray(s.phrases)) state = Object.assign(nouvelEtat(), s); } catch (e) {}
+}
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ph = () => state.phrases[state.cur];
+const etape = () => ETAPES[state.etape];
+function decouper(texte) {
+  return (texte.match(/[^.!?;]+[.!?;]*/g) || []).map((s) => s.trim()).filter((s) => /[A-Za-zÀ-ÿ]/.test(s));
+}
+const enAttente = (p, i) => p.auto && p.auto[i] && p.auto[i].keys.length > 1 && !p.marque[i];
+const melanger = (t) => { const a = t.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function tmLabel(temps) {
+  const t = temps.replace(" passif", "");
+  if (t === "impératif") return "présent de l'impératif";
+  if (t.startsWith("subjonctif ")) return t.slice(11) + " du subjonctif";
+  return t + " de l'indicatif";
+}
+/* Liste « temps et mode » : 4 propositions au hasard, dont celle(s) du texte */
+function optionsTemps(mot) {
+  const vrais = [...new Set(Moteur.analyserMot(mot).hyps.filter((h) => h.k === "verbe" && h.temps).map((h) => tmLabel(h.temps)))].slice(0, 4);
+  if (!vrais.length) return TM_TOUS.slice();
+  return melanger([...vrais, ...melanger(TM_TOUS.filter((t) => !vrais.includes(t))).slice(0, 4 - vrais.length)]);
+}
+function marquer(p, i, k) {
+  if (p.marque[i] === k) { delete p.marque[i]; delete p.fonction[i]; delete p.choix[i]; return; }
+  p.marque[i] = k; delete p.fonction[i];
+  if (k === "voc") p.fonction[i] = FONCTIONS.voc[0];
+  if (k === "verbe" && !p.optionsTM[i]) p.optionsTM[i] = optionsTemps(p.mots[i]);
+}
+function colorerAuto(p) {
+  const res = Moteur.analyserPhrase(p.mots, p.ponct);
+  p.auto = {}; p.marque = {};
+  res.forEach((r, i) => { p.auto[i] = r; if (r.keys.length === 1) p.marque[i] = r.keys[0]; });
+}
+/* Parcours balisé : coloration automatique ; les mots incertains seront tranchés par le professeur */
+function appliquerCouleurs(p) {
+  const avant = Object.assign({}, p.marque);
+  colorerAuto(p); p.choix = {};
+  Object.keys(p.fonction).forEach((i) => { if (p.marque[i] !== avant[i]) delete p.fonction[i]; });
+  Object.keys(p.marque).forEach((i) => { if (p.marque[i] === "voc") p.fonction[i] = FONCTIONS.voc[0]; });
+  p.balise = true;
+}
+
+/* ===================== Aides ===================== */
+function noterAide(type, detail) {
+  if (!state.phrases.length) return;
+  const et = nomEtape();
+  if (state.aides.some((a) => a.phrase === state.cur + 1 && a.etape === et && a.type === type && a.detail === detail)) return;
+  state.aides.push({ heure: new Date().toTimeString().slice(0, 5), phrase: state.cur + 1, etape: et, type, detail });
+  sauver(); afficherAides();
+}
+function afficherAides() {
+  const ul = $("aides");
+  ul.innerHTML = state.aides.length ? state.aides.map((a) =>
+    `<li>${esc(a.heure)} – phrase ${a.phrase} (${esc(a.etape)}) : <strong>${esc(a.type)}</strong>${a.detail ? " – " + esc(a.detail) : ""}</li>`).join("")
+    : '<li class="vide">Aucune aide utilisée pour l\'instant.</li>';
+}
+
+/* ===================== Mots colorés (élève et professeur) ===================== */
+function infobulle(p, i, k) {
+  const a = p.auto && p.auto[i];
+  if (!a || !a.details[k]) return "";
+  return a.details[k].join("\n") + (a.prep ? `\n(après la préposition « ${a.prep} »)` : "") + (a.encl ? `\n(+ -${a.encl} collé au mot)` : "");
+}
+function motsHtml(p, o) {
+  const dp = o.phrase !== undefined ? ` data-p="${o.phrase}"` : "";
+  return p.mots.map((m, i) => {
+    if (enAttente(p, i)) {
+      const keys = p.auto[i].keys, cle = `${o.phrase ?? ""}:${i}`;
+      if (o.clignoter && o.ouvert !== cle) {
+        const k = keys[ui.tic % keys.length];
+        return `<button class="mot k-${k} alterne"${dp} data-i="${i}" data-ouvrir="1" title="Plusieurs hypothèses : clique pour choisir"
+          aria-label="${esc(m)} : plusieurs hypothèses (${keys.map((x) => NOM_LONG[x]).join(", ")}), clique pour choisir">${esc(m)}<small>${keys.map((x) => ABR[x]).join(" / ")}</small></button>`;
+      }
+      const ouverte = ui.bulle === cle;
+      return `<span class="pile" role="group" aria-label="Cas incertain pour ${esc(m)}"><button class="ia sec"${dp} data-i="${i}" data-ia="1" aria-expanded="${ouverte}"
+        title="Pourquoi plusieurs couleurs ?" aria-label="Pourquoi plusieurs couleurs pour ${esc(m)} ?">?</button>${ouverte ? `<span class="bulle" role="note">${MESSAGE_IA}</span>` : ""}${keys.map((k) =>
+        `<button class="mot k-${k}"${dp} data-i="${i}" data-choix="${k}" title="${esc(o.infos ? infobulle(p, i, k) : "")}">${esc(m)}<small>${ABR[k]}${p.auto[i].inconnu ? " ?" : ""}</small></button>`).join("")}</span>`;
+    }
+    const k = p.marque[i] || "";
+    const lab = [k ? ABR[k] : "", o.fonctions && p.fonction && p.fonction[i] ? ABR_F[p.fonction[i]] || "" : "",
+                 o.fonctions && p.nombre && p.nombre[i] ? (p.nombre[i] === "singulier" ? "sg" : "pl") : "",
+                 o.inconnus && p.auto && p.auto[i] && p.auto[i].inconnu ? "?" : ""].filter(Boolean).join(" · ");
+    return `<button class="mot ${k ? "k-" + k : ""} ${o.cliquable ? "" : "inactif"}"${dp} data-i="${i}" title="${esc(o.infos ? infobulle(p, i, k) : "")}"
+      aria-label="${esc(m)}${k ? " : " + NOM_LONG[k] : ""}">${esc(m)}<small>${esc(lab)}</small></button>`;
+  }).join("");
+}
+setInterval(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  ui.tic++;
+  document.querySelectorAll(".alterne").forEach((b) => {
+    const p = ph();
+    if (!p || !p.auto || !p.auto[b.dataset.i]) return;
+    const keys = p.auto[b.dataset.i].keys, k = keys[ui.tic % keys.length];
+    keys.forEach((x) => b.classList.remove("k-" + x)); b.classList.add("k-" + k);
+  });
+}, 900);
+function paletteHtml(courante) {
+  const b = (k, txt, cls = "k-" + k) => `<button class="${cls}" data-palette="${k}" aria-pressed="${courante === k}">${txt}</button>`;
+  return `<div class="palette" role="group" aria-label="Palette de couleurs">${CASES.map((k) => b(k, NOM_LONG[k])).join("")}
+    ${b("verbe", "verbe conjugué")}${b("inf", "infinitif")}${b("inv", "invariable (noir)", "k-inv bord")}${b("effacer", "✕ effacer", "effacer")}</div>
+    <p class="vide" style="margin:2px 0 8px">${courante ? `Couleur choisie : <strong>${courante === "effacer" ? "effacer" : NOM_LONG[courante]}</strong>. Clique maintenant sur les mots.` : "Choisis une couleur, puis clique sur les mots."}</p>`;
+}
+const legendeHtml = () => CASES.map((c) => `<span><i class="k-${c}"></i>${NOM_LONG[c]}</span>`).join("")
+  + '<span><i class="k-verbe"></i>verbe conjugué</span><span><i class="k-inf"></i>infinitif</span><span>mot invariable : noir</span>';
+
+/* ===================== Affichage élève ===================== */
+function afficherTout() {
+  $("nom").value = state.nom; $("classe").value = state.classe; $("date").value = state.date; $("texte").value = state.texte;
+  document.querySelectorAll('input[name="parcours"]').forEach((r) => (r.checked = r.value === state.parcours));
+  $("clignoter").checked = state.clignoter;
+  const actif = state.phrases.length > 0;
+  ["analyse", "bilan"].forEach((id) => ($(id).hidden = !actif));
+  if (!actif) return;
+  if (balise() && !ph().balise) appliquerCouleurs(ph());
+  if (!balise() && ph().balise) {      // on quitte le parcours balisé : les couleurs fournies sont retirées, l'élève les cherche lui-même
+    const p = ph(); p.marque = {}; p.fonction = {}; p.nombre = {}; p.auto = null; p.choix = {}; p.balise = false;
+  }
+  $("tabs").innerHTML = state.phrases.map((p, i) => `<button data-i="${i}" aria-pressed="${i === state.cur}">Phrase ${i + 1}</button>`).join("");
+  $("phrase-latine").textContent = ph().texte;
+  $("legende").innerHTML = legendeHtml();
+  afficherPalette(); afficherMots(); afficherEtape(); afficherAides();
+}
+function afficherPalette() { $("palette-zone").innerHTML = horsPiste() ? paletteHtml(ui.palette) : ""; }
+const motsCliquables = () => horsPiste() || (state.parcours === "trace" && (etape().id === "verbe" || !!etape().cas));
+function afficherMots() {
+  const p = ph();
+  $("outils-auto").hidden = !(balise() && p.mots.some((m, i) => enAttente(p, i)));
+  $("mots").innerHTML = motsHtml(p, { cliquable: motsCliquables(), clignoter: state.clignoter, ouvert: ui.ouvert, fonctions: !horsPiste(),
+                                       inconnus: false, infos: false });
+}
+const liste = (attr, champ, i, opts, v, label, vide = "— choisis —") => `<select ${attr}="${champ}" data-i="${i}" aria-label="${esc(label)}"><option value="">${vide}</option>
+  ${opts.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+const vide = (t) => `<p class="vide">${t}</p>`;
+const traductionHtml = (p) => `<label for="motamot">Traduction mot à mot</label>
+  <textarea id="motamot" data-champ="motamot">${esc(p.motamot)}</textarea><div style="height:10px"></div>
+  <label for="trad">Traduction en bon français</label><textarea id="trad" data-champ="trad">${esc(p.trad)}</textarea>`;
+
+function afficherEtape() {
+  const p = ph(), c = $("etape-contenu"), hp = horsPiste();
+  $("alerte").hidden = true;
+  $("etapes").hidden = hp; $("ligne-indice").hidden = hp; $("indice").hidden = true; $("prec").hidden = hp;
+  const dernier = hp || state.etape === ETAPES.length - 1;
+  $("suiv").textContent = dernier ? (state.cur < state.phrases.length - 1 ? "Phrase suivante →" : "Terminé ✓") : "Étape suivante →";
+  if (hp) {
+    $("etape-titre").textContent = "Parcours hors piste";
+    $("etape-consigne").innerHTML = "Repère toi-même les cas de tous les mots, dans l'ordre que tu veux : choisis une couleur dans la palette, puis clique sur les mots (verbe conjugué : cadre rouge ; mots invariables : noir). Tu peux utiliser le Gaffiot et les tableaux (boutons en bas à droite). Écris ensuite ta traduction.";
+    c.innerHTML = traductionHtml(p);
+    return;
+  }
+  const e = etape();
+  $("etapes").innerHTML = ETAPES.map((x, i) => `<button data-e="${i}" aria-current="${i === state.etape ? "step" : "false"}">${x.num}. ${x.titre}</button>`).join("");
+  $("etape-titre").textContent = `Étape ${e.num} – ${e.titre}`;
+  $("etape-consigne").innerHTML = e.consigne();
+  $("indice").innerHTML = e.indice();
+  $("prec").disabled = state.etape === 0;
+  const attente = p.mots.filter((m, i) => enAttente(p, i)).length;
+  const noteAttente = balise() && attente ? `<p class="alerte">La page hésite sur <strong>${attente} mot(s)</strong> (marqués d'un « ? ») : appelle ton professeur, qui choisira la bonne couleur.</p>` : "";
+
+  if (e.id === "verbe") {
+    const l = p.mots.map((m, i) => [m, i]).filter(([, i]) => p.marque[i] === "verbe");
+    l.forEach(([m, i]) => { if (!p.optionsTM[i]) p.optionsTM[i] = optionsTemps(m); });
+    c.innerHTML = noteAttente + (l.length ? `<div class="table-wrap"><table class="verbes"><thead><tr><th>Verbe</th><th>Temps et mode</th><th>Voix</th><th>Personne</th></tr></thead><tbody>
+      ${l.map(([m, i]) => { const a = p.analyse[i] || {}; return `<tr><td><strong>${esc(m)}</strong></td>
+        <td>${liste("data-verbe", "tm", i, p.optionsTM[i], a.tm, "Temps et mode de " + m)}</td><td>${liste("data-verbe", "voix", i, VOIX, a.voix, "Voix de " + m)}</td>
+        <td>${liste("data-verbe", "pers", i, PERSONNES, a.pers, "Personne de " + m)}</td></tr>`; }).join("")}</tbody></table></div>`
+      : vide(balise() ? "Aucun verbe conjugué n'est encadré dans cette phrase." : "Aucun verbe choisi : clique sur un mot de la phrase."))
+      + (balise() ? "" : `<label class="chk"><input type="checkbox" data-mode="modeInf" ${ui.modeInf ? "checked" : ""}> Je marque un <strong>infinitif</strong> (cadre rouge en pointillés) au lieu d'un verbe conjugué</label>`);
+  } else if (e.cas) {
+    const k = e.cas, cas = k === "nom" ? ["nom", "voc"] : [k];
+    const l = p.mots.map((m, i) => [m, i]).filter(([, i]) => cas.includes(p.marque[i]));
+    const bloque = p.mots.some((m, i) => p.marque[i] === k || (balise() && enAttente(p, i) && p.auto[i].keys.includes(k)));
+    c.innerHTML = noteAttente
+      + (!balise() && k === "nom" ? `<label class="chk"><input type="checkbox" data-mode="modeVoc" ${ui.modeVoc ? "checked" : ""}> Je marque un <strong>vocatif</strong> ${pastille("voc")} (on interpelle quelqu'un)</label>` : "")
+      + (l.length ? `<div class="liste">${l.map(([m, i]) => `<div class="ligne ligne3"><span class="pastille k-${p.marque[i]}">${esc(m)}</span>
+          ${liste("data-champ", "fonction", i, FONCTIONS[p.marque[i]], p.fonction[i], "Fonction de " + m, "— fonction ? —")}
+          ${liste("data-champ", "nombre", i, NOMBRES, p.nombre[i], "Nombre de " + m, "— nombre ? —")}</div>`).join("")}</div>`
+        : vide(balise() ? `Il n'y a pas de mot ${AU[k]} dans cette phrase.` : `Aucun mot coloré ${AU[k]} pour l'instant.`))
+      + (balise() ? "" : `<label class="chk"><input type="checkbox" data-aucun="${k}" ${p.aucun[k] ? "checked" : ""} ${bloque ? "disabled" : ""}> Il n'y a pas de mot ${AU[k]} dans cette phrase.</label>`
+        + (bloque ? `<p class="vide" style="margin:2px 0 0 26px">Case bloquée : des mots sont colorés ${AU[k]}. Retire d'abord leur couleur.</p>` : ""))
+      + (k === "nom" ? `<label class="chk"><input type="checkbox" data-champ="sujetInclus" ${p.sujetInclus ? "checked" : ""}> Le sujet n'est pas écrit : il est contenu dans la terminaison du verbe.</label>`
+        + (p.sujetInclus ? `<div class="liste"><div class="ligne"><label for="pronom">Pronom sujet</label><input id="pronom" data-champ="pronom" value="${esc(p.pronom)}" placeholder="il, elle, nous…"></div></div>` : "") : "");
+  } else if (e.id === "vocab") {
+    c.innerHTML = `<div class="table-wrap"><table class="vocab"><thead><tr><th>Mot</th><th>Forme du dictionnaire</th><th>Gaffiot</th><th>Genre</th><th>Sens</th></tr></thead><tbody>
+      ${p.mots.map((m, i) => `<tr><td><span class="pastille ${p.marque[i] ? "k-" + p.marque[i] : ""}">${esc(m)}</span></td>
+        <td><input data-champ="dico" data-i="${i}" value="${esc(p.dico[i])}" placeholder="ex. : puella" aria-label="Forme du dictionnaire de ${esc(m)}"></td>
+        <td><button class="sec" data-gaffiot="${i}" title="Chercher dans le Gaffiot">🔎</button></td>
+        <td>${liste("data-champ", "genre", i, GENRES, p.genre[i], "Genre de " + m, "—")}</td>
+        <td><input data-champ="sens" data-i="${i}" value="${esc(p.sens[i])}" aria-label="Sens de ${esc(m)}"></td></tr>`).join("")}
+      </tbody></table></div><p class="vide">🔎 cherche la forme du dictionnaire si tu l'as écrite, sinon le mot tel qu'il est dans le texte.</p>`;
+  } else if (e.id === "trad") c.innerHTML = traductionHtml(p);
+}
+const rafraichir = () => { sauver(); afficherPalette(); afficherMots(); afficherEtape(); };
+function signaler(msg) { $("alerte").textContent = msg; $("alerte").hidden = false; }
+
+/* ===================== Événements élève ===================== */
+["nom", "classe", "date"].forEach((id) => $(id).addEventListener("input", (ev) => { state[id] = ev.target.value; sauver(); }));
+$("texte").addEventListener("input", (ev) => { state.texte = ev.target.value; sauver(); });
+document.querySelectorAll('input[name="parcours"]').forEach((r) => r.addEventListener("change", () => {
+  const n = r.value; if (n === state.parcours) return;
+  const avant = state.parcours; state.parcours = n; ui.palette = null; ui.modeVoc = ui.modeInf = false;
+  if (state.phrases.length) {
+    if (n === "balise") appliquerCouleurs(ph());
+    state.aides.push({ heure: new Date().toTimeString().slice(0, 5), phrase: state.cur + 1, etape: nomEtape(),
+      type: "Changement de parcours", detail: `${PARCOURS[avant]} → ${PARCOURS[n]}` });
+  }
+  sauver(); afficherTout();
+}));
+$("clignoter").addEventListener("change", (ev) => { state.clignoter = ev.target.checked; ui.ouvert = null; sauver(); afficherMots(); });
+
+$("commencer").addEventListener("click", () => {
+  const phrases = decouper($("texte").value);
+  if (!phrases.length) { alert("Écris d'abord un texte latin."); return; }
+  if (state.phrases.length && !confirm("Recommencer l'analyse ? Le travail déjà fait sur le texte sera effacé.")) return;
+  state.texte = $("texte").value;
+  state.phrases = phrases.map(nouvellePhrase);
+  state.cur = 0; state.etape = 0; state.aides = [];
+  sauver(); afficherTout(); $("analyse").scrollIntoView({ behavior: "smooth" });
+});
+$("recommencer").addEventListener("click", () => {
+  if (!confirm("Tout effacer (nom, texte, analyse et aides) ?")) return;
+  state = nouvelEtat(); sauver(); afficherTout();
+});
+$("tabs").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-i]"); if (!b) return;
+  state.cur = +b.dataset.i; state.etape = 0; ui.ouvert = null; sauver(); afficherTout();
+});
+$("palette-zone").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-palette]"); if (!b) return;
+  ui.palette = ui.palette === b.dataset.palette ? null : b.dataset.palette; afficherPalette();
+});
+$("mots").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button.mot, button.ia"); if (!b) return;
+  const p = ph(), i = b.dataset.i;
+  if (b.dataset.choix) {
+    delete p.marque[i]; marquer(p, i, b.dataset.choix); p.choix[i] = b.dataset.choix; ui.ouvert = null; ui.bulle = null;
+    if (balise()) noterAide("Cas choisi par le professeur", `${p.mots[i]} → ${NOM_LONG[b.dataset.choix]}`);
+    return rafraichir();
+  }
+  if (b.dataset.ia) { ui.bulle = ui.bulle === `:${i}` ? null : `:${i}`; return afficherMots(); }
+  if (b.dataset.ouvrir) { ui.ouvert = `:${i}`; return afficherMots(); }
+  if (horsPiste()) {
+    if (!ui.palette) { $("palette-zone").animate?.([{ transform: "scale(1.02)" }, { transform: "none" }], 250); return; }
+    if (ui.palette === "effacer") { delete p.marque[i]; delete p.fonction[i]; delete p.choix[i]; } else marquer(p, i, ui.palette);
+  } else if (state.parcours === "trace") {
+    const e = etape();
+    if (e.id === "verbe") marquer(p, i, ui.modeInf ? "inf" : "verbe");
+    else if (e.cas) {
+      const k = e.id === "nom" && ui.modeVoc ? "voc" : e.cas;
+      if (p.aucun[k] && p.marque[i] !== k) return signaler(`Tu as coché « il n'y a pas de mot ${AU[k]} » : décoche d'abord la case pour colorer ce mot.`);
+      marquer(p, i, k);
+    } else return;
+  } else return;
+  rafraichir();
+});
+$("etapes").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-e]"); if (!b) return;
+  state.etape = +b.dataset.e; ui.modeVoc = ui.modeInf = false; rafraichir();
+});
+$("prec").addEventListener("click", () => { if (state.etape > 0) { state.etape--; ui.modeVoc = ui.modeInf = false; rafraichir(); } });
+$("suiv").addEventListener("click", () => {
+  ui.modeVoc = ui.modeInf = false; ui.ouvert = null;
+  if (!horsPiste() && state.etape < ETAPES.length - 1) state.etape++;
+  else if (state.cur < state.phrases.length - 1) { state.cur++; state.etape = 0; }
+  else { $("bilan").scrollIntoView({ behavior: "smooth" }); return; }
+  sauver(); afficherTout(); $("analyse").scrollIntoView({ behavior: "smooth" });
+});
+$("btn-indice").addEventListener("click", () => {
+  const ind = $("indice"); ind.hidden = !ind.hidden;
+  if (!ind.hidden) noterAide("Indice", "");
+});
+$("etape-contenu").addEventListener("input", (ev) => {
+  const t = ev.target, p = ph();
+  if (t.dataset.mode) { ui[t.dataset.mode] = t.checked; return; }
+  if (t.dataset.aucun) { p.aucun[t.dataset.aucun] = t.checked; return rafraichir(); }
+  if (t.dataset.verbe) { (p.analyse[t.dataset.i] = p.analyse[t.dataset.i] || {})[t.dataset.verbe] = t.value; return sauver(); }
+  const champ = t.dataset.champ; if (!champ) return;
+  if (t.type === "checkbox") { p[champ] = t.checked; return rafraichir(); }
+  if (t.dataset.i !== undefined) { if (t.value) p[champ][t.dataset.i] = t.value; else delete p[champ][t.dataset.i]; } else p[champ] = t.value;
+  sauver();
+  if (champ === "fonction" || champ === "nombre") afficherMots();
+});
+$("etape-contenu").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-gaffiot]"); if (!b) return;
+  const p = ph(), i = b.dataset.gaffiot;
+  ouvrirGaffiot(((p.dico[i] || "").trim() || p.mots[i]).toLowerCase(), p.mots[i]);
+});
+$("telecharger").addEventListener("click", telechargerWord);
+
+
+/* ===================== Boîte à outils : Gaffiot, déclinaisons, conjugaisons ===================== */
+const NOM_OUTIL = { declinaisons: "Tableau des déclinaisons", conjugaisons: "Tableau des conjugaisons" };
+let zFenetre = 40, decalage = 0;
+function ouvrirOutil(o) {
+  if (o === "gaffiot") { $("tiroir").classList.add("ouvert"); $("tiroir").setAttribute("aria-hidden", "false"); $("gaffiot-mot").focus(); return; }
+  const fen = $("fen-" + o);
+  if (o === "declinaisons" && !$("panneau-declinaisons").innerHTML) construireDeclinaisons();
+  if (o === "conjugaisons" && !$("tables-conj").innerHTML) construireConjugaisons();
+  if (fen.hidden) {
+    fen.hidden = false;
+    if (!fen.dataset.place) {           // première ouverture : position en cascade
+      const l = Math.min(24 + decalage, Math.max(0, innerWidth - fen.offsetWidth - 8));
+      fen.style.left = (innerWidth < 640 ? 8 : l) + "px"; fen.style.top = 70 + decalage + "px";
+      fen.dataset.place = "1"; decalage = (decalage + 40) % 160;
+    }
+  }
+  fen.style.zIndex = ++zFenetre;
+  noterAide(NOM_OUTIL[o], o === "conjugaisons" ? $("choix-temps").value : "");
+}
+function fermerOutil() { $("tiroir").classList.remove("ouvert"); $("tiroir").setAttribute("aria-hidden", "true"); }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-outil]"); if (b) ouvrirOutil(b.dataset.outil); });
+document.querySelectorAll("[data-fermer]").forEach((b) => b.addEventListener("click", () => ($("fen-" + b.dataset.fermer).hidden = true)));
+$("fermer-tiroir").addEventListener("click", fermerOutil);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const ouvertes = [...document.querySelectorAll(".fenetre:not([hidden])")].sort((a, b) => b.style.zIndex - a.style.zIndex);
+  if (ouvertes.length) ouvertes[0].hidden = true; else fermerOutil();
+});
+/* Fenêtres déplaçables (souris, doigt ou stylet) */
+document.querySelectorAll(".fenetre").forEach((fen) => {
+  const tete = fen.querySelector(".fen-tete");
+  fen.addEventListener("pointerdown", () => { if (+fen.style.zIndex !== zFenetre) fen.style.zIndex = ++zFenetre; });
+  tete.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const r = fen.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    tete.setPointerCapture(e.pointerId);
+    const bouger = (ev) => {
+      fen.style.left = Math.min(Math.max(ev.clientX - dx, 80 - fen.offsetWidth), innerWidth - 80) + "px";
+      fen.style.top = Math.min(Math.max(ev.clientY - dy, 0), innerHeight - 40) + "px";
+    };
+    const lacher = () => { tete.removeEventListener("pointermove", bouger); tete.removeEventListener("pointerup", lacher); tete.removeEventListener("pointercancel", lacher); };
+    tete.addEventListener("pointermove", bouger); tete.addEventListener("pointerup", lacher); tete.addEventListener("pointercancel", lacher);
+    e.preventDefault();
+  });
+});
+
+function ouvrirGaffiot(mot, depuis) {
+  ouvrirOutil("gaffiot");
+  $("gaffiot-mot").value = mot;
+  const url = "https://www.gaffiot.fr/#" + encodeURIComponent(mot);
+  $("gaffiot-lien").href = url;
+  const f = $("gaffiot-frame");
+  f.src = "about:blank";
+  setTimeout(() => { f.src = url; }, 50);
+  noterAide("Recherche Gaffiot", depuis && Moteur.norm(depuis) !== Moteur.norm(mot) ? `${depuis} → « ${mot} »` : `« ${mot} »`);
+}
+$("gaffiot-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const mot = $("gaffiot-mot").value.trim().toLowerCase();
+  if (mot) ouvrirGaffiot(mot);
+});
+
+const forme = (alts) => (alts && alts.length ? alts.map(([r, f]) => `${esc(r)}<b>${esc(f)}</b>`).join(" / ") : "—");
+function tableNom(p, titre) {
+  return `<div class="modele"><table><caption>${esc(titre)}</caption><thead><tr><th>Cas</th><th>Singulier</th><th>Pluriel</th></tr></thead><tbody>
+    ${CASES.map((c) => `<tr><td class="c-${c}">${NOM_LONG[c]}</td><td>${forme(p.sg && p.sg[c])}</td><td>${forme(p.pl && p.pl[c])}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+function tableGenres(p, titre) {
+  const g = Object.keys(p.genres), nomsG = { m: "masc.", f: "fém.", n: "neutre", x: "" };
+  const lignes = (nb) => CASES.map((c) => `<tr><td class="c-${c}">${NOM_LONG[c]}</td>${g.map((ge) => `<td>${forme(p.genres[ge][nb] && p.genres[ge][nb][c])}</td>`).join("")}</tr>`).join("");
+  return `<div class="modele"><table><caption>${esc(titre)}</caption><thead><tr><th>Cas</th>${g.map((ge) => `<th>${nomsG[ge]}</th>`).join("")}</tr></thead><tbody>
+    <tr><th colspan="${g.length + 1}">Singulier</th></tr>${lignes("sg")}<tr><th colspan="${g.length + 1}">Pluriel</th></tr>${lignes("pl")}</tbody></table></div>`;
+}
+function construireDeclinaisons() {
+  const M = Moteur;
+  const noms = [["1re déclinaison", "rosa", "rosae", "f"], ["2e déclinaison", "dominus", "domini", "m"], ["2e déclinaison", "puer", "pueri", "m"],
+    ["2e déclinaison (neutre)", "templum", "templi", "n"], ["3e déclinaison", "consul", "consulis", "m"], ["3e déclinaison (neutre)", "corpus", "corporis", "n"],
+    ["3e déclinaison (gén. pl. -ium)", "civis", "civis", "m", "i"], ["3e déclinaison (neutre en -e)", "mare", "maris", "n", "i"],
+    ["4e déclinaison", "manus", "manus", "f"], ["5e déclinaison", "res", "rei", "f"]];
+  const P = Object.fromEntries(M.PRONOMS.map(([l, g]) => [l, M.pronomExplicite(l, g)]));
+  const perso = { lemme: "", genres: { x: { sg: Object.assign({}, P["ego (je, moi)"].genres.x.sg), pl: P["nos (nous)"].genres.x.pl } } };
+  const perso2 = { lemme: "", genres: { x: { sg: P["tu (tu, toi)"].genres.x.sg, pl: P["vos (vous)"].genres.x.pl } } };
+  $("panneau-declinaisons").innerHTML =
+    `<h3 style="margin-top:0">Les noms</h3><div class="modeles">${noms.map(([t, n, g, ge, fl]) => tableNom(M.paradigmeNom(n, g, ge, fl || ""), `${t} – ${n}, ${g}, ${ge}.`)).join("")}</div>
+     <h3>Les adjectifs</h3><div class="modeles">${tableGenres(M.paradigmeAdj("bonus,bona,bonum"), "1re classe – bonus, bona, bonum")}
+       ${tableGenres(M.paradigmeAdj("pulcher,pulchra,pulchrum"), "1re classe – pulcher, pulchra, pulchrum")}
+       ${tableGenres(M.paradigmeAdj("fortis,forte"), "2e classe – fortis, forte")}
+       ${tableGenres(M.paradigmeAdj("ingens,ingentis"), "2e classe – ingens, ingentis")}</div>
+     <h3>Les pronoms</h3><div class="modeles">${tableGenres(P["is, ea, id"], "is, ea, id (il, elle ; ce…)")}
+       ${tableGenres(P["hic, haec, hoc"], "hic, haec, hoc (celui-ci)")}
+       ${tableGenres(Moteur.paradigmePronominal("ille", "illa", "illud", "ill"), "ille, illa, illud (celui-là)")}
+       ${tableGenres(P["qui, quae, quod"], "qui, quae, quod (relatif : qui, que)")}
+       ${tableGenres(perso, "ego (je) / nos (nous)")}${tableGenres(perso2, "tu (tu) / vos (vous)")}</div>`;
+}
+const TEMPS_CONJ = ["présent", "imparfait", "futur", "parfait", "plus-que-parfait", "futur antérieur", "présent passif", "imparfait passif", "futur passif",
+                    "subjonctif présent", "subjonctif imparfait", "subjonctif parfait", "subjonctif plus-que-parfait",
+                    "impératif", "infinitifs et participes"];
+function construireConjugaisons() {
+  const s = $("choix-temps");
+  if (!s.options.length) { s.innerHTML = TEMPS_CONJ.map((t) => `<option>${t}</option>`).join(""); s.addEventListener("change", () => { construireConjugaisons(); noterAide(NOM_OUTIL.conjugaisons, s.value); }); }
+  const t = s.value || "présent";
+  const M = Moteur;
+  const reg = [["1re", "amo,amare,amavi,amatum"], ["2e", "moneo,monere,monui,monitum"], ["3e", "lego,legere,legi,lectum"],
+               ["mixte", "capio,capere,cepi,captum"], ["4e", "audio,audire,audivi,auditum"]].map(([n, e]) => [n, M.paradigmeVerbe(e)]);
+  const irr = ["sum", "possum", "eo", "fero", "volo"].map((k) => [k, M.paradigmeIrregulier(M.IRR[k][0], M.IRR[k][1])]);
+  const cell = (p) => (p ? `${esc(p[0])}<b>${esc(p[1])}</b>` : "—");
+  const pers = ["P1 (je)", "P2 (tu)", "P3 (il, elle)", "P4 (nous)", "P5 (vous)", "P6 (ils, elles)"];
+  const tab = (liste, titre) => {
+    if (t === "infinitifs et participes") {
+      const lignes = [["infinitif présent", (v) => cell(v.temps["infinitif présent"]?.[0])], ["infinitif parfait", (v) => cell(v.temps["infinitif parfait"]?.[0])],
+        ["infinitif passif", (v) => cell(v.temps["infinitif passif"]?.[0])],
+        ["participe présent", (v) => (v.partPres ? forme(v.partPres.genres.m.sg.nom) + ", " + forme(v.partPres.genres.m.sg.gen) : "—")],
+        ["participe parfait", (v) => (v.partPf ? forme(v.partPf.genres.m.sg.nom) + ", -a, -um" : "—")]];
+      return `<h3>${titre}</h3><div class="table-wrap"><table><thead><tr><th></th>${liste.map(([n, v]) => `<th>${esc(n)}${v.lemme.split(",")[0] !== n ? `<br><small>${esc(v.lemme.split(",")[0])}</small>` : ""}</th>`).join("")}</tr></thead>
+        <tbody>${lignes.map(([l, f]) => `<tr><td>${l}</td>${liste.map(([, v]) => `<td>${f(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+    return `<h3>${titre}</h3><div class="table-wrap"><table><thead><tr><th>Personne</th>${liste.map(([n, v]) => `<th>${esc(n)}${v.lemme.split(",")[0] !== n ? `<br><small>${esc(v.lemme.split(",")[0])}</small>` : ""}</th>`).join("")}</tr></thead>
+      <tbody>${pers.map((p, k) => `<tr><td>${p}</td>${liste.map(([, v]) => `<td>${v.temps[t] ? cell(v.temps[t][k]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  };
+  $("tables-conj").innerHTML = tab(reg, `Conjugaisons régulières – ${t}`) + tab(irr, `Verbes irréguliers – ${t}`)
+    + `<p class="vide">En gras : la terminaison. Le parfait se forme sur le radical du parfait (amav-, monu-, leg-, cep-, audiv-).</p>`;
+}
+
+/* ===================== Export Word (.docx, sans bibliothèque) ===================== */
+const OMBRE = { nom: "F8C4C4", voc: "FFF0A0", acc: "C2D8FA", gen: "FFD6A6", dat: "C8EBCB", abl: "F9C9E3" };
+const ROUGE = "D32F2F";
+const x = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function run(texte, o = {}) {
+  const rPr = '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' + (o.b ? "<w:b/>" : "") + (o.i ? "<w:i/>" : "")
+    + (o.color ? `<w:color w:val="${o.color}"/>` : "") + (o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : "")
+    + (o.cadre ? `<w:bdr w:val="${o.cadre}" w:sz="12" w:space="0" w:color="${ROUGE}"/>` : "")
+    + (o.fond ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fond}"/>` : "") + (o.exp ? '<w:vertAlign w:val="superscript"/>' : "") + "</w:rPr>";
+  return String(texte ?? "").split("\n").map((l, k) => `<w:r>${rPr}${k ? "<w:br/>" : ""}<w:t xml:space="preserve">${x(l)}</w:t></w:r>`).join("");
+}
+const styleMarque = (k, base = {}) => Object.assign({}, base, OMBRE[k] ? { fond: OMBRE[k] } : {},
+  k === "verbe" ? { cadre: "single", b: true } : {}, k === "inf" ? { cadre: "dashed" } : {});
+function para(contenu, o = {}) {
+  const pPr = (o.style || o.after !== undefined || o.keep) ? "<w:pPr>" + (o.style ? `<w:pStyle w:val="${o.style}"/>` : "")
+    + (o.keep ? "<w:keepNext/>" : "") + (o.after !== undefined ? `<w:spacing w:after="${o.after}"/>` : "") + "</w:pPr>" : "";
+  return `<w:p>${pPr}${Array.isArray(contenu) ? contenu.join("") : contenu}</w:p>`;
+}
+const titre = (t, n) => para(run(t), { style: "Heading" + n });
+function tableau(lignes, largeurs, entete = true) {
+  const bord = ["top", "left", "bottom", "right", "insideH", "insideV"].map((b) => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="8C96A8"/>`).join("");
+  const total = largeurs.reduce((a, b) => a + b, 0);
+  let xml = `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblBorders>${bord}</w:tblBorders><w:tblLayout w:type="fixed"/>`
+    + `<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr>`
+    + `<w:tblGrid>${largeurs.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`;
+  lignes.forEach((l, r) => {
+    const h = entete && r === 0;
+    xml += `<w:tr>${h ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}` + l.map((c, k) =>
+      `<w:tc><w:tcPr><w:tcW w:w="${largeurs[k]}" w:type="dxa"/>${h ? '<w:shd w:val="clear" w:color="auto" w:fill="DCE5F4"/>' : ""}</w:tcPr>`
+      + para(c.startsWith("<w:r>") ? c : run(c, { b: h, sz: 20 }), { after: 0 }) + "</w:tc>").join("") + "</w:tr>";
+  });
+  return xml + "</w:tbl>" + para("", { after: 80 });
+}
+const ou = (v, def = "—") => (String(v ?? "").trim() ? String(v).trim() : def);
+function dateFr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ou(iso); }
+const R = (t, o = {}) => run(t, Object.assign({ sz: 20 }, o));
+
+function phraseColoree(p) {
+  return p.mots.map((m, i) => {
+    let xml = run(i ? " " : "");
+    if (enAttente(p, i)) {
+      xml += run(m) + p.auto[i].keys.map((k) => run(" ", { exp: true }) + run(ABR[k], styleMarque(k, { exp: true, sz: 16 }))).join("");
+    } else xml += run(m, styleMarque(p.marque[i]));
+    return xml;
+  });
+}
+function legendeWord() {
+  const out = [run("Code couleur : ", { sz: 18 })];
+  CASES.forEach((c) => { out.push(run(" " + NOM_LONG[c] + " ", styleMarque(c, { sz: 18 })), run("  ", { sz: 18 })); });
+  out.push(run(" verbe conjugué ", styleMarque("verbe", { sz: 18 })), run("  ", { sz: 18 }), run(" infinitif ", styleMarque("inf", { sz: 18 })),
+           run("  mot invariable : noir. Petites étiquettes au-dessus d'un mot : hypothèses non tranchées.", { sz: 18 }));
+  return para(out);
+}
+function documentXml() {
+  const b = [], L = 9638;
+  b.push(para(run("Traduction latine – dossier de travail"), { style: "Title" }));
+  const parcoursSuivis = [...new Set(state.phrases.map((p) => p.parcours || state.parcours))].map((k) => PARCOURS[k]).join(" ; ");
+  b.push(tableau([[R("Nom : ", { b: true }) + R(ou(state.nom)), R("Classe : ", { b: true }) + R(ou(state.classe)), R("Date : ", { b: true }) + R(dateFr(state.date))],
+    [R("Parcours : ", { b: true }) + R(parcoursSuivis), R(""), R("")]], [4400, 2600, 2638], false));
+
+  b.push(titre("1. Le texte latin", 1));
+  b.push(para(run(state.texte.trim(), { i: true })));
+
+  b.push(titre("2. Ma démarche", 1));
+  b.push(legendeWord());
+  state.phrases.forEach((p, n) => {
+    const parc = p.parcours || state.parcours;
+    b.push(titre(`Phrase ${n + 1} – ${PARCOURS[parc]}`, 2));
+    b.push(para(phraseColoree(p), { keep: true }));
+    const idx = p.mots.map((m, i) => [m, i]);
+    const nonColores = idx.filter(([, i]) => !p.marque[i] && !enAttente(p, i)).map(([m]) => m).join(", ");
+
+    if (parc === "horspiste") {
+      const couleurs = idx.filter(([, i]) => p.marque[i]).map(([m, i]) => `${m} : ${NOM_LONG[p.marque[i]]}`).join(" ; ");
+      const lignes = [["Cas identifiés", ou(couleurs)]];
+      if (nonColores) lignes.push(["Mots laissés en noir", nonColores]);
+      lignes.push(["Mot à mot", ou(p.motamot)], ["En bon français", ou(p.trad)]);
+      b.push(tableau(lignes.map(([a, c]) => [R(a, { b: true }), R(c)]), [2600, L - 2600], false));
+      return;
+    }
+
+    const verbes = idx.filter(([, i]) => p.marque[i] === "verbe").map(([m, i]) => {
+      const a = p.analyse[i] || {};
+      return `${m} : ${a.tm || "temps et mode ?"} – voix ${a.voix || "?"} – ${a.pers || "personne ?"}`;
+    }).join("\n");
+    const infinitifs = idx.filter(([, i]) => p.marque[i] === "inf").map(([m]) => m).join(", ");
+    const lignes = [["Étape", "Ma réponse"], ["1. Verbe(s) conjugué(s)", ou(verbes) + (infinitifs ? `\nInfinitif(s) : ${infinitifs}` : "")]];
+    ETAPES.filter((e) => e.cas).forEach((e) => {
+      const cas = e.cas === "nom" ? ["nom", "voc"] : [e.cas];
+      const mots = idx.filter(([, i]) => cas.includes(p.marque[i]))
+        .map(([m, i]) => `${m}${p.marque[i] === "voc" ? " (vocatif)" : ""}${parc === "balise" && p.choix[i] ? " (cas choisi avec le professeur)" : ""} : ${p.fonction[i] || "fonction ?"} – ${p.nombre[i] || "nombre ?"}`);
+      if (e.cas === "nom" && p.sujetInclus) mots.push(`sujet contenu dans le verbe${p.pronom.trim() ? " : « " + p.pronom.trim() + " »" : ""}`);
+      const rien = parc === "balise" ? "aucun mot à ce cas" : p.aucun[e.cas] ? "aucun mot à ce cas (case cochée par l'élève)" : "non traité";
+      lignes.push([`${e.num}. ${NOM_LONG[e.cas]}`, mots.length ? mots.join("\n") : rien]);
+    });
+    if (parc === "balise" && p.auto) {
+      const choix = idx.filter(([, i]) => p.choix[i]).map(([m, i]) => `${m} → ${NOM_LONG[p.choix[i]]}`);
+      const ambigus = idx.filter(([, i]) => enAttente(p, i)).map(([m, i]) => `${m} (${p.auto[i].keys.map((k) => NOM_LONG[k]).join(" / ")})`);
+      if (choix.length || ambigus.length) lignes.push(["Cas incertains (la page a hésité)", [choix.length ? "Choisis avec le professeur : " + choix.join(" ; ") : "",
+        ambigus.length ? "Non tranchés : " + ambigus.join(" ; ") : ""].filter(Boolean).join("\n")]);
+    }
+    if (parc === "trace" && nonColores) lignes.push(["Mots laissés en noir", nonColores]);
+    b.push(tableau(lignes.map((l, r) => (r === 0 ? l : [R(l[0], { b: true }), R(l[1])])), [2600, L - 2600]));
+    b.push(para(run("3. Vocabulaire", { b: true }), { keep: true, after: 60 }));
+    b.push(tableau([["Mot du texte", "Forme du dictionnaire", "Genre", "Sens"],
+      ...p.mots.map((m, i) => [R(m, styleMarque(p.marque[i], { b: true })), R(ou(p.dico[i])), R(ou(p.genre[i])), R(ou(p.sens[i]))])], [2000, 2700, 1500, L - 6200]));
+    b.push(para(run("4. Traduction", { b: true }), { keep: true, after: 60 }));
+    b.push(tableau([[R("Mot à mot", { b: true }), R(ou(p.motamot))], [R("En bon français", { b: true }), R(ou(p.trad))]], [2600, L - 2600], false));
+  });
+
+  b.push(titre("3. Les aides utilisées", 1));
+  if (!state.aides.length) b.push(para(run("Aucune aide utilisée.", { i: true })));
+  else {
+    const compte = {};
+    state.aides.forEach((a) => (compte[a.type] = (compte[a.type] || 0) + 1));
+    b.push(para(run("Bilan : " + Object.entries(compte).map(([t, c]) => `${t} × ${c}`).join(" ; "), { b: true })));
+    b.push(tableau([["Heure", "Phrase", "Étape", "Aide", "Détail"],
+      ...state.aides.map((a) => [a.heure, String(a.phrase), a.etape, a.type, a.detail || "—"].map((v) => R(v)))], [900, 900, 2000, 2400, L - 6200]));
+  }
+
+  b.push(titre("4. Ma traduction", 1));
+  b.push(para(run(ou(state.phrases.map((p) => p.trad.trim()).filter(Boolean).join(" "), "(traduction non rédigée)"))));
+
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + b.join("")
+    + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>'
+    + "</w:body></w:document>";
+}
+
+const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+  + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+  + '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:eastAsia="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault>'
+  + '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+  + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3864"/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="2F5AA8"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="1D2433"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>'
+  + "</w:styles>";
+const FICHIERS_FIXES = {
+  "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+  "_rels/.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+  "word/_rels/document.xml.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+};
+/* Archive ZIP minimale (sans compression) */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zip(fichiers) {
+  const enc = new TextEncoder(), d = new Date();
+  const heure = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const jour = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const ecrire = (dv, champs) => champs.forEach(([o, v, s]) => (s === 4 ? dv.setUint32(o, v, true) : dv.setUint16(o, v, true)));
+  const parts = [], central = []; let offset = 0;
+  for (const [nom, contenu] of Object.entries(fichiers)) {
+    const n = enc.encode(nom), data = enc.encode(contenu), crc = crc32(data);
+    const loc = new DataView(new ArrayBuffer(30));
+    ecrire(loc, [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, heure, 2], [12, jour, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, n.length, 2], [28, 0, 2]]);
+    const cen = new DataView(new ArrayBuffer(46));
+    ecrire(cen, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, heure, 2], [14, jour, 2], [16, crc, 4], [20, data.length, 4],
+                 [24, data.length, 4], [28, n.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, offset, 4]]);
+    parts.push(new Uint8Array(loc.buffer), n, data); central.push(new Uint8Array(cen.buffer), n);
+    offset += 30 + n.length + data.length;
+  }
+  const taille = central.reduce((a, u) => a + u.length, 0), nb = Object.keys(fichiers).length;
+  const fin = new DataView(new ArrayBuffer(22));
+  ecrire(fin, [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, nb, 2], [10, nb, 2], [12, taille, 4], [16, offset, 4], [20, 0, 2]]);
+  return new Blob([...parts, ...central, new Uint8Array(fin.buffer)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+function telechargerWord() {
+  if (!state.phrases.length) { alert("Commence d'abord l'analyse d'un texte."); return; }
+  const blob = zip({ ...FICHIERS_FIXES, "word/styles.xml": STYLES, "word/document.xml": documentXml() });
+  const nom = (state.nom.trim() || "eleve").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `traduction_latine_${nom}_${state.date || "date"}.docx`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ===================== Démarrage ===================== */
+charger();
+afficherTout();
+</script>
+</body>
+</html>
